@@ -72,7 +72,7 @@
   function readRows() {
     return Array.prototype.map.call($("rows").children, function (tr) {
       var f = tr._f;
-      return { tr: tr, code: rowCode(tr), desc: f.desc.value.trim(), quantity: f.qty.value, rate: f.fee.value };
+      return { tr: tr, code: rowCode(tr), listed: f.sel.value !== "other", desc: f.desc.value.trim(), quantity: f.qty.value, rate: f.fee.value };
     });
   }
 
@@ -103,10 +103,12 @@
     var d = G.deadline({ requested: $("requested").checked, bookedOn: val("booked"), serviceDate: unscheduled ? "" : val("scheduled") });
     var due = d.due ? G.formatDate(d.due) : "";
     var days = d.within === 1 ? "1 business day" : "3 business days";
+    var sooner = d.requested ? " That's sooner than the 3 business days a request allows, so the booking sets it." : "";
     switch (d.case) {
       case "requested": return "The client asked, so it's due within 3 business days: by " + due + ". That's the rule's deadline, by our count; holidays aren't counted.";
       case "ten-plus":
-      case "three-to-nine": return "Booked " + d.ahead + " business days ahead, so it's due within " + days + ": by " + due + ". That's the rule's deadline, by our count; holidays aren't counted.";
+      case "three-to-nine": return "Booked " + d.ahead + " business days ahead, so it's due within " + days + ": by " + due + ". That's the rule's deadline, by our count; holidays aren't counted." + sooner;
+      case "out-of-order": return "The first session is before the date you booked it. Check the two dates; they look out of order.";
       case "under-three": return "Booked fewer than 3 business days ahead. The rule sets no deadline for that, by our count; giving one anyway is fine.";
       case "unscheduled": return "Not yet scheduled. Once it's booked, the deadline counts from the day you book it.";
       default: return "Enter the date you booked it to see when the estimate is due.";
@@ -115,7 +117,24 @@
 
   function scope() {
     if (!$("recurring").checked) return null;
-    return G.recurringScope($("freq").value, val("r-start"), val("r-count"));
+    return G.recurringScope($("freq").value, val("r-start"), val("r-count"), val("issued"));
+  }
+
+  // The recurring count against the table's regular sessions (the 90791 intake is its own line).
+  function countMismatch(rows, sc) {
+    if (!sc || !sc.ok) return null;
+    var n = G.regularSessions(rows);
+    return n === null || n === sc.count ? null : n;
+  }
+
+  // The first regular row takes the recurring count, until someone types over it.
+  function prefillCount(rows) {
+    if (!$("recurring").checked) return;
+    var main = G.regularRows(rows)[0];
+    var n = G.parseCount(val("r-count"));
+    if (!main || n === null) return;
+    var qty = main.tr._f.qty;
+    if (!qty.value || qty.value === main.tr._autoQty) { qty.value = main.quantity = main.tr._autoQty = String(n); }
   }
 
   function missingFields(rows, totals, sc) {
@@ -130,15 +149,20 @@
     if (!val("c-dob")) m.push("date of birth");
     if (!val("primary")) m.push("main service");
     if (!$("unscheduled").checked && !val("scheduled")) m.push("date of the first session, or tick not yet scheduled");
+    if (!$("unscheduled").checked && G.businessDaysBetween(val("booked"), val("scheduled")) === -1) m.push("a first session on or after the date you booked it");
     if (rows.some(function (r) { return !r.code || !r.desc; })) m.push("a code and service for every row");
     if (!totals.complete) m.push("sessions and your fee for every row");
-    if (sc && !sc.ok) m.push(sc.reason === "over-12-months" ? "recurring sessions within 12 months" : "how often, starting date and number of recurring sessions");
+    if (sc && !sc.ok) m.push(sc.reason === "over-12-months" ? "recurring sessions within 12 months of the date issued"
+      : sc.reason === "before-issued" ? "recurring sessions starting on or after the date issued"
+      : "how often, starting date and number of recurring sessions");
+    if (countMismatch(rows, sc) !== null) m.push("regular sessions in the table to match the number of recurring sessions");
     if (!val("issued")) m.push("date issued");
     return m;
   }
 
   function changed() {
     var rows = readRows();
+    prefillCount(rows);
     var totals = G.lineTotals(rows);
     rows.forEach(function (r, i) { r.tr._f.charge.textContent = totals.lines[i] === null ? "—" : G.formatMoney(totals.lines[i]); });
     $("total").textContent = totals.complete ? G.formatMoney(totals.total) : "—";
@@ -157,8 +181,15 @@
     box.textContent = "";
     if (sc && sc.ok) box.appendChild(el("p", "On the estimate: " + sc.words + ".", "helper"));
     else if (sc && sc.reason === "over-12-months") {
-      box.appendChild(el("p", "That runs to " + G.formatDate(sc.last) + ", past 12 months. One estimate can cover up to 12 months, to " + G.formatDate(sc.limit) + ". Make this one for fewer sessions, and give a new estimate for the care after that.", "refuse"));
+      box.appendChild(el("p", "That runs to " + G.formatDate(sc.last) + ", past 12 months. One estimate can cover up to 12 months from the date issued, to " + G.formatDate(sc.limit) + ". Make this one for fewer sessions, and give a new estimate for the care after that.", "refuse"));
+    } else if (sc && sc.reason === "before-issued") {
+      box.appendChild(el("p", "These start before the date issued. Start them on or after " + G.formatDate(val("issued")) + ", or change the date issued.", "refuse"));
     }
+    var off = countMismatch(rows, sc);
+    if (off !== null) {
+      box.appendChild(el("p", "The table has " + off + " regular " + (off === 1 ? "session" : "sessions") + ", not " + sc.count + ". Make them match, so the total covers the sessions above. The 90791 intake doesn't count toward them.", "refuse"));
+    }
+    $("regular-nudge").hidden = $("recurring").checked || !rows.some(function (r) { return G.parseCount(r.quantity) > 1; });
 
     renderEstimate(rows, totals, sc);
     if ($("missing").textContent) $("missing").textContent = missingText(missingFields(rows, totals, sc));
@@ -179,8 +210,11 @@
     out.appendChild(el("p", val("p-name") || "—", "practice" + (val("p-name") ? "" : " blank")));
     out.appendChild(el("p", "Date issued: " + (G.formatDate(val("issued")) || "—"), "issued"));
 
+    // Client and clinician side by side, so a full estimate still prints on one page.
+    var both = el("div", null, "side-by-side"), block = el("div");
+    both.appendChild(block); out.appendChild(both);
     // (c)(1)(i) client name and date of birth, plus CMS's optional contact lines.
-    out.appendChild(el("h4", "Client"));
+    block.appendChild(el("h4", "Client"));
     var dl = el("dl");
     pair(dl, "Name", val("c-name"));
     pair(dl, "Date of birth", G.formatDate(val("c-dob")));
@@ -188,7 +222,26 @@
     if (val("c-phone")) pair(dl, "Phone", val("c-phone"));
     if (val("c-email")) pair(dl, "Email", val("c-email"));
     if (val("c-contact")) pair(dl, "Contact by", val("c-contact"));
-    out.appendChild(dl);
+    block.appendChild(dl);
+
+    // (c)(1)(v) each provider's name, NPI, TIN, state(s) and location(s).
+    block = el("div"); both.appendChild(block);
+    block.appendChild(el("h4", "Your clinician"));
+    dl = el("dl");
+    pair(dl, "Name", val("p-name"));
+    pair(dl, "NPI", val("p-npi"));
+    pair(dl, "Tax ID", val("p-tin"));
+    if (val("p-phone")) pair(dl, "Phone", val("p-phone"));
+    if (val("p-email")) pair(dl, "Email", val("p-email"));
+    if ($("telehealth").checked) {
+      var how = val("p-address") ? "Telehealth, or in person at the office below. " : "Telehealth. ";
+      pair(dl, "Where", how + "Clinician in " + (val("p-state") || "—") + "; client in " + (val("c-state") || "—") + ".");
+      if (val("p-address")) pair(dl, "Office", val("p-address"));
+    } else {
+      pair(dl, "Where", val("p-state") ? "In person, " + val("p-state") : "");
+      pair(dl, "Office", val("p-address"));
+    }
+    block.appendChild(dl);
 
     // (c)(1)(ii) primary service in plain language, and its date if scheduled.
     // (c)(1)(iv) diagnosis codes, if determined.
@@ -201,21 +254,6 @@
     if (sc && sc.ok) pair(dl, "Expected sessions", sc.words);
     out.appendChild(dl);
 
-    // (c)(1)(v) each provider's name, NPI, TIN, state(s) and location(s).
-    out.appendChild(el("h4", "Your clinician"));
-    dl = el("dl");
-    pair(dl, "Name", val("p-name"));
-    pair(dl, "NPI", val("p-npi"));
-    pair(dl, "Tax ID", val("p-tin"));
-    if ($("telehealth").checked) {
-      pair(dl, "Where", "Telehealth (video). Clinician in " + (val("p-state") || "—") + "; client in " + (val("c-state") || "—") + ".");
-      if (val("p-address")) pair(dl, "Office", val("p-address"));
-    } else {
-      pair(dl, "Where", val("p-state") ? "In person, " + val("p-state") : "");
-      pair(dl, "Office", val("p-address"));
-    }
-    out.appendChild(dl);
-
     // (c)(1)(iii)-(iv) itemized services grouped under the provider, with codes and expected charges.
     out.appendChild(el("h4", "Expected services and charges from " + who));
     var t = el("table"), head = el("tr");
@@ -224,7 +262,7 @@
     var tb = el("tbody");
     rows.forEach(function (r, i) {
       var tr = el("tr"), q = G.parseCount(r.quantity), fee = G.parseMoney(r.rate);
-      tr.appendChild(el("td", r.code || "—"));
+      tr.appendChild(el("td", !r.code ? "—" : r.listed ? "CPT " + r.code : r.code));
       tr.appendChild(el("td", r.desc || "—"));
       tr.appendChild(el("td", q === null ? "—" : String(q), "r"));
       tr.appendChild(el("td", fee === null ? "—" : G.formatMoney(fee), "r"));
@@ -242,7 +280,7 @@
     var separate = $("separate").value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
     if (separate.length) {
       out.appendChild(el("h4", "Services scheduled separately"));
-      out.appendChild(el("p", "The services below are booked separately, before or after the care above. You'll get a separate Good Faith Estimate for each one when it's scheduled, or sooner if you ask. That estimate will list its codes, expected charges and clinician details, so they aren't included here. To get one, ask " + who + "."));
+      out.appendChild(el("p", "The services below are booked separately, before or after the care above. You'll get a separate Good Faith Estimate for each one when it's scheduled, or sooner if you ask. That estimate will list its codes, expected charges and clinician details, so they aren't included here. To get one, ask " + who + " or whoever books it."));
       var ul = el("ul");
       separate.forEach(function (s) { ul.appendChild(el("li", s)); });
       out.appendChild(ul);
@@ -254,10 +292,13 @@
     d.appendChild(el("p", "As your care goes on, " + who + " may recommend other services. Those would be scheduled or requested separately and aren't in this estimate."));
     // (c)(1)(ix) it's only an estimate; actual services or charges may differ.
     d.appendChild(el("p", "This is only an estimate, based on the services expected on the date it was issued. The actual services or charges may be different."));
+    // CMS's model notice line for recurring care; the 12 months run from the date issued.
+    if (sc && sc.ok) d.appendChild(el("p", "The estimated costs are valid for 12 months from the date of this Good Faith Estimate."));
     // (c)(1)(x) the right to patient-provider dispute resolution ($400 threshold, 45 CFR 149.620), where to learn how, and no effect on care.
-    var x = el("p", "If your bill is $400 or more above this estimate, you have the right to dispute it. To learn how, visit ");
+    d.appendChild(el("p", "If your bill is $400 or more above this estimate, you have the right to dispute it. Contact your clinician first: you can ask them to correct the bill, negotiate it, or ask about financial help."));
+    var x = el("p", "You must start a dispute within 120 days of the date on the bill. To learn how, visit ");
     var xa = el("a", "cms.gov/medical-bill-rights/help/dispute-a-bill"); xa.href = DISPUTE_URL; x.appendChild(xa);
-    x.appendChild(document.createTextNode(". Starting a dispute won't affect the quality of the care you get. Keep a copy of this estimate."));
+    x.appendChild(document.createTextNode(". Questions: 1-800-985-3059. Starting a dispute won't affect the quality of the care you get. Keep a copy of this estimate."));
     d.appendChild(x);
     // (c)(1)(xi) not a contract; no obligation to get services from this clinician.
     d.appendChild(el("p", "This estimate isn't a contract. It doesn't require you to get these services from " + who + "."));

@@ -16,7 +16,9 @@ test("money parses to cents and formats back", () => {
   assert.equal(G.parseMoney("150"), 15000);
   assert.equal(G.parseMoney("$1,200.5"), 120050);
   assert.equal(G.parseMoney("0.07"), 7);
-  for (const bad of ["", "abc", "-5", "1.234", "12.3.4"]) assert.equal(G.parseMoney(bad), null, bad);
+  assert.equal(G.parseMoney("12,000"), 1200000);
+  // A comma that isn't a thousands separator is refused rather than dropped.
+  for (const bad of ["", "abc", "-5", "1.234", "12.3.4", "150,00", "17,5", "1,2,3", "1,0000", ",150"]) assert.equal(G.parseMoney(bad), null, bad);
   assert.equal(G.formatMoney(740000), "$7,400.00");
   assert.equal(G.formatMoney(5), "$0.05");
 });
@@ -57,27 +59,67 @@ test("deadlines follow the CMS decision tree", () => {
   assert.equal(G.deadline({ bookedOn: "2026-12-04", serviceDate: "" }).case, "unscheduled");
 });
 
+test("a request that is also booked takes the earlier deadline", () => {
+  // Booked Mon Dec 7 for Mon Dec 14, 5 business days ahead: the booking's 1 day beats the request's 3.
+  assert.deepEqual(G.deadline({ requested: true, bookedOn: "2026-12-07", serviceDate: "2026-12-14" }),
+    { requested: true, case: "three-to-nine", ahead: 5, within: 1, due: "2026-12-08" });
+  // 10+ ahead: both give 3 business days, and the request is named.
+  assert.deepEqual(G.deadline({ requested: true, bookedOn: "2026-12-07", serviceDate: "2026-12-31" }),
+    { case: "requested", within: 3, due: "2026-12-10" });
+  // Fewer than 3 ahead sets no deadline, so the request's still applies.
+  assert.equal(G.deadline({ requested: true, bookedOn: "2026-12-07", serviceDate: "2026-12-08" }).case, "requested");
+});
+
+test("a first session before the booking date is out of order", () => {
+  assert.deepEqual(G.deadline({ bookedOn: "2026-12-07", serviceDate: "2026-12-04" }), { case: "out-of-order" });
+  assert.deepEqual(G.deadline({ requested: true, bookedOn: "2026-12-07", serviceDate: "2026-12-04" }), { case: "out-of-order" });
+  assert.match(pageJs, /they look out of order/);
+});
+
 test("recurring scope: count, last date and words", () => {
-  const w = G.recurringScope("weekly", "2026-12-01", "48");
+  const w = G.recurringScope("weekly", "2026-12-01", "48", "2026-11-28");
   assert.equal(w.ok, true);
   assert.equal(w.last, "2027-10-26");
   assert.equal(w.words, "48 weekly sessions, from Dec 1, 2026 to Oct 26, 2027");
-  assert.equal(G.recurringScope("biweekly", "2026-12-01", "27").words, "27 sessions every two weeks, from Dec 1, 2026 to Nov 30, 2027");
-  assert.equal(G.recurringScope("monthly", "2027-01-31", "2").last, "2027-02-28"); // held to month end
-  assert.equal(G.recurringScope("weekly", "2026-12-01", "").ok, false);
-  assert.equal(G.recurringScope("weekly", "2026-12-01", "1").words, "1 weekly session, from Dec 1, 2026 to Dec 1, 2026");
+  assert.equal(G.recurringScope("biweekly", "2026-12-01", "27", "2026-12-01").words, "27 sessions every two weeks, from Dec 1, 2026 to Nov 30, 2027");
+  assert.equal(G.recurringScope("monthly", "2027-01-31", "2", "2027-01-31").last, "2027-02-28"); // held to month end
+  assert.equal(G.recurringScope("weekly", "2026-12-01", "", "2026-12-01").ok, false);
+  assert.equal(G.recurringScope("weekly", "2026-12-01", "1", "2026-12-01").words, "1 weekly session, from Dec 1, 2026 to Dec 1, 2026");
 });
 
-test("a recurring span over 12 months is refused", () => {
-  assert.equal(G.recurringScope("weekly", "2026-12-01", "53").ok, true); // ends Nov 30, 2027
-  const over = G.recurringScope("weekly", "2026-12-01", "54");
+test("a recurring span over 12 months from the date issued is refused", () => {
+  const issued = "2026-12-01";
+  assert.equal(G.recurringScope("weekly", "2026-12-01", "53", issued).ok, true); // ends Nov 30, 2027
+  const over = G.recurringScope("weekly", "2026-12-01", "54", issued);
   assert.equal(over.ok, false);
   assert.equal(over.reason, "over-12-months");
   assert.equal(over.limit, "2027-11-30");
-  assert.equal(G.recurringScope("biweekly", "2026-12-01", "28").ok, false);
-  assert.equal(G.recurringScope("monthly", "2026-12-01", "12").ok, true);
-  assert.equal(G.recurringScope("monthly", "2026-12-01", "13").ok, false);
+  assert.equal(G.recurringScope("biweekly", "2026-12-01", "28", issued).ok, false);
+  assert.equal(G.recurringScope("monthly", "2026-12-01", "12", issued).ok, true);
+  assert.equal(G.recurringScope("monthly", "2026-12-01", "13", issued).ok, false);
+  // The window runs from the date issued, not the first session: a later start has less room.
+  assert.equal(G.recurringScope("weekly", "2026-12-08", "53", issued).ok, false); // would end Dec 7, 2027
+  const late = G.recurringScope("monthly", "2027-06-01", "12", "2026-11-28");
+  assert.deepEqual([late.ok, late.reason, late.limit], [false, "over-12-months", "2027-11-27"]);
+  // A start before the date issued is refused, and so is a missing date issued.
+  assert.equal(G.recurringScope("weekly", "2026-11-30", "4", issued).reason, "before-issued");
+  assert.equal(G.recurringScope("weekly", "2026-12-01", "4", "").reason, "incomplete");
   assert.match(pageJs, /past 12 months/); // the page says why, and what to do next
+  assert.match(pageJs, /The estimated costs are valid for 12 months from the date of this Good Faith Estimate\./);
+});
+
+test("the table's regular sessions are checked against the recurring count", () => {
+  // The 90791 intake is its own line and doesn't count toward the recurring sessions.
+  assert.equal(G.regularSessions([{ code: "90791", quantity: "1" }, { code: "90837", quantity: "47" }]), 47);
+  assert.equal(G.regularSessions([{ code: "90837", quantity: "40" }, { code: "90847", quantity: "8" }]), 48);
+  assert.equal(G.regularSessions([{ code: "90791", quantity: "1" }]), 0);
+  assert.equal(G.regularSessions([{ code: "90837", quantity: "" }]), null); // unpriced rows are reported elsewhere
+  // An "Other code" row is left out beside a listed code, and counted when it's all there is.
+  assert.equal(G.regularSessions([{ code: "90837", quantity: "48" }, { code: "H0004", listed: false, quantity: "2" }]), 48);
+  assert.equal(G.regularSessions([{ code: "90791", quantity: "1" }, { code: "H0004", listed: false, quantity: "24" }]), 24);
+  assert.equal(G.regularSessions([{ code: "90837", listed: false, quantity: "5" }, { code: "90834", quantity: "3" }]), 3);
+  assert.match(pageJs, /regular sessions in the table to match the number of recurring sessions/);
+  assert.match(html, /Regular sessions\? Tick Recurring so the 12-month limit is checked\./);
 });
 
 function fakeStorage() {
@@ -88,10 +130,11 @@ function fakeStorage() {
 test("remembering saves practice fields only, and Forget clears them", () => {
   const s = fakeStorage();
   G.savePractice(s, { name: "Sam Rivera, LCSW", npi: "1234567890", tin: "12-3456789", address: "1 Main St", state: "GA",
+    phone: "555-0100", email: "sam@example.com",
     rates: { "90837": "150" }, clientName: "Client X", dob: "1990-01-01", dx: "F41.1" });
   assert.deepEqual([...s.m.keys()], [G.STORAGE_KEY]);
   const stored = JSON.parse(s.m.get(G.STORAGE_KEY));
-  assert.deepEqual(Object.keys(stored).sort(), ["address", "name", "npi", "rates", "state", "tin"]);
+  assert.deepEqual(Object.keys(stored).sort(), ["address", "email", "name", "npi", "phone", "rates", "state", "tin"]);
   // A tampered entry with client data loads back without it.
   s.setItem(G.STORAGE_KEY, JSON.stringify({ ...stored, dob: "1990-01-01" }));
   assert.equal("dob" in G.loadPractice(s), false);

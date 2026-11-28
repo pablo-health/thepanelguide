@@ -25,14 +25,18 @@
     { key: "tin", phrase: "tax ID" },
     { key: "address", phrase: "practice address" },
     { key: "state", phrase: "practice address" },
+    { key: "phone", phrase: "phone" },
+    { key: "email", phrase: "email" },
     { key: "rates", phrase: "session rates" }
   ];
   var STORAGE_KEY = "panelguide-gfe-practice";
 
   // "150", "$1,200.50" -> cents; anything else (including negatives) -> null.
+  // A comma must be a thousands separator, so "150,00" is refused, not read as 15000.
   function parseMoney(text) {
-    var s = String(text == null ? "" : text).replace(/[$,\s]/g, "");
-    if (!/^\d+(\.\d{1,2})?$/.test(s)) return null;
+    var s = String(text == null ? "" : text).replace(/[$\s]/g, "");
+    if (!/^(\d{1,3}(,\d{3})+|\d+)(\.\d{1,2})?$/.test(s)) return null;
+    s = s.replace(/,/g, "");
     var parts = s.split(".");
     return Number(parts[0]) * 100 + Number(((parts[1] || "") + "00").slice(0, 2));
   }
@@ -106,34 +110,60 @@
 
   // When the estimate is due, after the CMS decision tree (45 CFR 149.610(b)(1)(vi)):
   // asked for -> 3 business days; booked 10+ business days ahead -> 3; 3 to 9 -> 1.
-  // Fewer than 3 ahead (or not yet scheduled, without a request) -> no deadline.
+  // A booked request takes the scheduling deadline too ((b)(1)(ix)), so the earlier one wins.
   function deadline(opts) {
-    if (opts.requested) {
-      return { case: "requested", within: 3, due: addBusinessDays(opts.requestedOn || opts.bookedOn, 3) };
-    }
-    if (!opts.serviceDate) return { case: "unscheduled" };
-    var ahead = businessDaysBetween(opts.bookedOn, opts.serviceDate);
+    var sched = opts.serviceDate ? scheduledDeadline(opts.bookedOn, opts.serviceDate) : { case: "unscheduled" };
+    if (sched.case === "out-of-order" || !opts.requested) return sched;
+    var asked = { case: "requested", within: 3, due: addBusinessDays(opts.requestedOn || opts.bookedOn, 3) };
+    if (!asked.due) return { case: "invalid" };
+    return sched.due && sched.due < asked.due ? Object.assign({ requested: true }, sched) : asked;
+  }
+
+  function scheduledDeadline(bookedOn, serviceDate) {
+    var ahead = businessDaysBetween(bookedOn, serviceDate);
     if (ahead === null) return { case: "invalid" };
-    if (ahead >= 10) return { case: "ten-plus", ahead: ahead, within: 3, due: addBusinessDays(opts.bookedOn, 3) };
-    if (ahead >= 3) return { case: "three-to-nine", ahead: ahead, within: 1, due: addBusinessDays(opts.bookedOn, 1) };
+    if (ahead < 0) return { case: "out-of-order" };
+    if (ahead >= 10) return { case: "ten-plus", ahead: ahead, within: 3, due: addBusinessDays(bookedOn, 3) };
+    if (ahead >= 3) return { case: "three-to-nine", ahead: ahead, within: 1, due: addBusinessDays(bookedOn, 1) };
     return { case: "under-three", ahead: ahead };
   }
 
   var STEP = { weekly: { days: 7, before: "weekly ", after: "" }, biweekly: { days: 14, before: "", after: " every two weeks" }, monthly: { months: 1, before: "monthly ", after: "" } };
 
   // A recurring plan's last date and its scope in words. One estimate may cover
-  // at most 12 months of recurring care (45 CFR 149.610(b)(1)(x)(B)).
-  function recurringScope(frequency, startIso, countText) {
-    var step = STEP[frequency], start = parseDate(startIso), n = parseCount(countText);
-    if (!step || !start || n === null) return { ok: false, reason: "incomplete" };
+  // at most 12 months of recurring care (45 CFR 149.610(b)(1)(x)(B)), counted from
+  // the date issued, as CMS's model notice does ("valid for 12 months from the date").
+  function recurringScope(frequency, startIso, countText, issuedIso) {
+    var step = STEP[frequency], start = parseDate(startIso), n = parseCount(countText), issued = parseDate(issuedIso);
+    if (!step || !start || n === null || !issued) return { ok: false, reason: "incomplete" };
+    if (start < issued) return { ok: false, reason: "before-issued" };
     var last = step.months ? addMonths(start, (n - 1) * step.months) : addDays(start, (n - 1) * step.days);
-    var limit = addDays(addMonths(start, 12), -1);
+    var limit = addDays(addMonths(issued, 12), -1);
     var noun = n === 1 ? "session" : "sessions";
     var words = n + " " + step.before + noun + step.after + ", from " + formatDate(startIso) + " to " + formatDate(toIso(last));
     if (last > limit) {
       return { ok: false, reason: "over-12-months", last: toIso(last), limit: toIso(limit), words: words };
     }
     return { ok: true, count: n, last: toIso(last), words: words };
+  }
+
+  // The rows that count toward a recurring plan: the listed therapy codes, not the
+  // 90791 intake, which is its own line. With none listed, any row but the intake.
+  function regularRows(rows) {
+    var notIntake = rows.filter(function (r) { return r.code && r.code !== "90791"; });
+    var listed = notIntake.filter(function (r) { return CODES[r.code] && r.listed !== false; });
+    return listed.length ? listed : notIntake;
+  }
+
+  // Their session total, or null while any of them lacks a count.
+  function regularSessions(rows) {
+    var n = 0, regular = regularRows(rows);
+    for (var i = 0; i < regular.length; i++) {
+      var q = parseCount(regular[i].quantity);
+      if (q === null) return null;
+      n += q;
+    }
+    return n;
   }
 
   // The only thing that is ever written to storage: the practice fields, nothing else.
@@ -156,7 +186,7 @@
     CODES: CODES, PRACTICE_FIELDS: PRACTICE_FIELDS, STORAGE_KEY: STORAGE_KEY,
     parseMoney: parseMoney, formatMoney: formatMoney, parseCount: parseCount, lineTotals: lineTotals,
     formatDate: formatDate, businessDaysBetween: businessDaysBetween, addBusinessDays: addBusinessDays,
-    deadline: deadline, recurringScope: recurringScope,
+    deadline: deadline, recurringScope: recurringScope, regularRows: regularRows, regularSessions: regularSessions,
     practiceSnapshot: practiceSnapshot, savePractice: savePractice, loadPractice: loadPractice, forgetPractice: forgetPractice
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

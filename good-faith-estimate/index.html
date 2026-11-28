@@ -67,6 +67,7 @@
   table.rows th{text-align:left;font:600 12px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2);border-bottom:2px solid var(--ink);padding:6px 8px 6px 0}
   table.rows td{border-bottom:1px solid var(--rule);padding:8px 8px 8px 0;vertical-align:top}
   table.rows input,table.rows select{margin-top:0}
+  table.rows select{min-width:8.5em}
   table.rows .num{width:5.5em}
   table.rows .fee{width:7em}
   table.rows .charge{white-space:nowrap;text-align:right;padding-top:16px;font-variant-numeric:tabular-nums}
@@ -87,6 +88,8 @@
   #estimate h4{font:600 11.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:#444;margin:16px 0 4px;border-bottom:1px solid #bbb;padding-bottom:3px}
   #estimate dl{display:grid;grid-template-columns:11em 1fr;gap:2px 12px;margin:0}
   #estimate dt{color:#444}
+  #estimate .side-by-side{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+  #estimate .side-by-side dl{grid-template-columns:7em 1fr}
   #estimate dd{margin:0;white-space:pre-line}
   #estimate table{width:100%;border-collapse:collapse;margin:4px 0 0;font-variant-numeric:tabular-nums}
   #estimate th{text-align:left;font:600 11px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:#444;border-bottom:1.5px solid #111;padding:4px 8px 4px 0}
@@ -103,8 +106,11 @@
     h1{font-size:32px}
     .grid{grid-template-columns:1fr}
     #estimate{padding:22px 18px}
-    #estimate dl{grid-template-columns:1fr}
+    #estimate dl,#estimate .side-by-side,#estimate .side-by-side dl{grid-template-columns:1fr}
     #estimate dt{margin-top:4px}
+  }
+  /* Below this the six columns squeeze the code menu until "Other code" is cut off, so each row stacks. */
+  @media (max-width:760px){
     table.rows thead{display:none}
     table.rows tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;border-bottom:1px solid var(--rule);padding:10px 0}
     table.rows td{border:0;padding:0}
@@ -117,8 +123,8 @@
     html,body,.site{background:#fff}
     .site > *:not(main),main > *:not(#estimate){display:none !important}
     main.wrap{max-width:none;padding:0}
-    #estimate{border:0;padding:0;font-size:10.5pt;line-height:1.38}
-    #estimate h4{margin-top:10px}
+    #estimate{border:0;padding:0;font-size:10pt;line-height:1.34}
+    #estimate h4{margin-top:8px}
     #estimate a{color:#111}
   }
 </style>
@@ -144,7 +150,7 @@
     </div>
 
     <div class="remembered" id="remembered" hidden>
-      <span>Remembered on this computer: your name and credentials, NPI, tax ID, practice address and session rates.</span>
+      <span>Remembered on this computer: your name and credentials, NPI, tax ID, practice address, phone, email and session rates.</span>
       <button type="button" id="forget">Forget these</button>
     </div>
 
@@ -160,13 +166,15 @@
         <div class="wide"><label for="p-address">Office address<small>Leave blank if you only see clients by telehealth.</small></label>
           <textarea id="p-address" data-practice="address" autocomplete="off"></textarea></div>
         <div><label for="p-state">State where you practice</label><input type="text" id="p-state" data-practice="state" autocomplete="off"></div>
+        <div><label for="p-phone">Phone <small>Optional. Your client may need it to dispute a bill.</small></label><input type="tel" id="p-phone" data-practice="phone" autocomplete="off"></div>
+        <div><label for="p-email">Email <small>Optional.</small></label><input type="email" id="p-email" data-practice="email" autocomplete="off"></div>
       </div>
       <div class="check" style="margin-top:14px"><input type="checkbox" id="telehealth"><label for="telehealth">Sessions are by telehealth</label></div>
       <div class="grid" id="telehealth-fields" hidden>
         <div><label for="c-state">State your client will be in</label><input type="text" id="c-state" data-client="state" autocomplete="off"></div>
       </div>
       <div class="check" style="margin-top:14px"><input type="checkbox" id="remember"><label for="remember">Remember my practice details on this computer</label></div>
-      <p class="sub" id="remember-says">Saves only your name and credentials, NPI, tax ID, practice address and session rates, in this browser on this computer. Nothing is sent to us. Client details are never saved.</p>
+      <p class="sub" id="remember-says">Saves only your name and credentials, NPI, tax ID, practice address, phone, email and session rates, in this browser on this computer. Nothing is sent to us. Client details are never saved.</p>
     </fieldset>
 
     <fieldset>
@@ -203,6 +211,7 @@
         <tbody id="rows"></tbody>
         <tfoot><tr><td colspan="4">Total expected charges</td><td class="charge" id="total">—</td><td></td></tr></tfoot>
       </table>
+      <p class="sub" id="regular-nudge" style="margin-top:10px" hidden>Regular sessions? Tick Recurring so the 12-month limit is checked.</p>
       <p style="margin-top:12px"><button type="button" id="add-row">Add a service</button></p>
       <div class="grid" style="margin-top:10px">
         <div class="wide"><label for="dx">Diagnosis codes, if determined <small>Optional, for example F41.1. Separate several with commas.</small></label>
@@ -224,7 +233,7 @@
 
     <fieldset>
       <legend>Services scheduled separately</legend>
-      <p class="sub">Optional. Anything you expect to book on its own, before or after this care, such as a psychological evaluation. One per line. Each gets its own estimate when it's booked.</p>
+      <p class="sub">Optional. Anything you expect to book on its own, before or after this care, such as a psychological evaluation. One per line, with who to ask for its estimate if you know, for example "Psychological evaluation: ask Dr. Lee's office". Each gets its own estimate when it's booked.</p>
       <textarea id="separate" autocomplete="off"></textarea>
       <div class="grid" style="margin-top:18px">
         <div><label for="issued">Date issued</label><input type="date" id="issued" autocomplete="off"></div>
