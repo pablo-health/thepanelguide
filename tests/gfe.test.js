@@ -122,6 +122,41 @@ test("the table's regular sessions are checked against the recurring count", () 
   assert.match(html, /Regular sessions\? Tick Recurring so the 12-month limit is checked\./);
 });
 
+test("quick-picks fill the count and never exceed the 12-month window", () => {
+  // Intake only clears Recurring and its count.
+  assert.deepEqual(G.quickPick("intake", "2026-12-01", "2026-12-01"), { recurring: false, count: "" });
+  assert.deepEqual(G.quickPick("twelve-weekly", "2026-12-01", "2026-12-01"), { recurring: true, frequency: "weekly", count: "12" });
+  // Weekly for a year: the largest count that fits, for every start in the window and both window edges.
+  for (const issued of ["2026-12-01", "2027-01-31", "2028-02-29"]) {
+    for (let i = 0; i < 380; i += 3) {
+      const start = new Date(Date.parse(issued + "T00:00:00Z") + i * 86400000).toISOString().slice(0, 10);
+      const p = G.quickPick("weekly-year", start, issued);
+      const n = G.maxSessions("weekly", start, issued);
+      if (n === null) { assert.equal(p.count, "", start); continue; }
+      assert.equal(p.count, String(n));
+      assert.equal(G.recurringScope("weekly", start, p.count, issued).ok, true, start);
+      assert.equal(G.recurringScope("weekly", start, String(n + 1), issued).ok, false, start);
+    }
+  }
+  assert.equal(G.maxSessions("weekly", "2026-12-01", "2026-12-01"), 53);
+  assert.equal(G.maxSessions("weekly", "2027-06-01", "2026-11-28"), 26);
+  assert.equal(G.maxSessions("weekly", "2026-11-30", "2026-12-01"), null); // starts before the date issued
+  assert.equal(G.quickPick("nothing", "2026-12-01", "2026-12-01"), null);
+  // Buttons, not a preselected choice; and the hint as written.
+  assert.deepEqual([...html.matchAll(/data-pick="([a-z-]+)">([^<]+)</g)].map((m) => [m[1], m[2]]),
+    [["intake", "Intake only"], ["twelve-weekly", "12 weekly"], ["weekly-year", "Weekly for a year"]]);
+  assert.match(html, /<small>Your best estimate of the sessions you reasonably expect, up to 12 months from the date issued \(weekly for a year is 52\)\. Haven't met yet\? You can estimate the intake alone, and give a new estimate when you schedule ongoing sessions\.<\/small>/);
+  assert.doesNotMatch(html + pageJs, /many clinicians|most clinicians|full course/i);
+});
+
+test("a changed plan: the printout line and the clinician's note", () => {
+  assert.match(pageJs, /"This is an estimate, not a commitment to a number of sessions\. If your plan of care changes \(how often you meet, how many sessions, or the fee\), you'll get a new estimate before those sessions\."/);
+  // On screen only, in the note for the clinician beside the (f)(1) record rule.
+  const note = /<p class="for-you">(.+?)<\/p>/.exec(html)[1];
+  assert.match(note, /149\.610\(f\)\(1\)<\/a>\)\. If the plan changes, give the client a new estimate at least 1 business day before the changed sessions, and say what changed\. Keep the old one too\./);
+  assert.doesNotMatch(pageJs, /at least 1 business day before the changed/);
+});
+
 function fakeStorage() {
   const m = new Map();
   return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };

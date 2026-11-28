@@ -61,6 +61,8 @@
   button{font:600 14px var(--sans);border-radius:6px;padding:8px 14px;cursor:pointer;border:1px solid var(--green);background:#fffdf8;color:var(--green)}
   button.primary{background:var(--green);color:#fff;font-size:16px;padding:11px 20px}
   button.quiet{border-color:var(--rule);color:var(--ink-2);padding:6px 10px}
+  .picks{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 0}
+  .picks .help{margin:0}
   .helper{font:14.5px/1.5 var(--sans);background:var(--paper-2);border-radius:10px;padding:10px 14px;margin:4px 0 0}
   .refuse{font:14.5px/1.5 var(--sans);border-left:3px solid var(--rust);background:#f6e6dc;padding:10px 14px;border-radius:0 8px 8px 0;margin:8px 0 0}
   table.rows{width:100%;border-collapse:collapse;font:14.5px/1.4 var(--sans)}
@@ -98,6 +100,7 @@
   #estimate tfoot td{font-weight:700;border-bottom:0}
   #estimate ul{margin:4px 0 0;padding-left:18px}
   #estimate .disclaimers p{margin:0 0 6px}
+  #estimate .after-total{margin:6px 0 0}
   #estimate .blank{color:#999}
   #estimate tr,#estimate .disclaimers p,#estimate dl{break-inside:avoid}
 
@@ -123,8 +126,8 @@
     html,body,.site{background:#fff}
     .site > *:not(main),main > *:not(#estimate){display:none !important}
     main.wrap{max-width:none;padding:0}
-    #estimate{border:0;padding:0;font-size:10pt;line-height:1.34}
-    #estimate h4{margin-top:8px}
+    #estimate{border:0;padding:0;font-size:10pt;line-height:1.28}
+    #estimate h4{margin-top:7px}
     #estimate a{color:#111}
   }
 </style>
@@ -223,10 +226,14 @@
       <legend>Recurring sessions</legend>
       <p class="sub">One estimate can cover up to 12 months of regular sessions (<a href="https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-B/part-149/subpart-G/section-149.610#p-149.610(b)(1)(x)">45 CFR 149.610(b)(1)(x)</a>).</p>
       <div class="check"><input type="checkbox" id="recurring"><label for="recurring">These are regular, recurring sessions</label></div>
+      <div class="picks" id="picks"><span class="help">Optional quick picks:</span>
+        <button type="button" class="quiet" data-pick="intake">Intake only</button>
+        <button type="button" class="quiet" data-pick="twelve-weekly">12 weekly</button>
+        <button type="button" class="quiet" data-pick="weekly-year">Weekly for a year</button></div>
       <div class="grid" id="recurring-fields" hidden style="margin-top:10px">
         <div><label for="freq">How often</label><select id="freq" autocomplete="off"><option value="weekly">Weekly</option><option value="biweekly">Every two weeks</option><option value="monthly">Monthly</option></select></div>
         <div><label for="r-start">Starting</label><input type="date" id="r-start" autocomplete="off"></div>
-        <div><label for="r-count">Number of sessions</label><input type="text" id="r-count" inputmode="numeric" autocomplete="off"></div>
+        <div class="wide"><label for="r-count">Number of sessions<small>Your best estimate of the sessions you reasonably expect, up to 12 months from the date issued (weekly for a year is 52). Haven't met yet? You can estimate the intake alone, and give a new estimate when you schedule ongoing sessions.</small></label><input type="text" id="r-count" inputmode="numeric" autocomplete="off"></div>
         <div class="wide" id="scope" aria-live="polite"></div>
       </div>
     </fieldset>
@@ -249,7 +256,7 @@
     <!-- Every element 45 CFR 149.610(c)(1) asks for is built in page.js; renderEstimate() maps each to its paragraph. -->
     <div id="estimate"></div>
 
-    <p class="for-you">For you, not your client: keep a copy in the client's record. Copies from the last 6 years must be available on request (<a href="https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-B/part-149/subpart-G/section-149.610#p-149.610(f)(1)">45 CFR 149.610(f)(1)</a>). The timing comes from <a href="https://www.cms.gov/files/document/nsa-gfe-decision-tree.pdf">CMS's decision tree</a>, and CMS has a <a href="https://www.cms.gov/files/document/nsa-sample-good-faith-estimate.pdf">sample estimate</a> of its own.</p>
+    <p class="for-you">For you, not your client: keep a copy in the client's record. Copies from the last 6 years must be available on request (<a href="https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-B/part-149/subpart-G/section-149.610#p-149.610(f)(1)">45 CFR 149.610(f)(1)</a>). If the plan changes, give the client a new estimate at least 1 business day before the changed sessions, and say what changed. Keep the old one too. The timing comes from <a href="https://www.cms.gov/files/document/nsa-gfe-decision-tree.pdf">CMS's decision tree</a>, and CMS has a <a href="https://www.cms.gov/files/document/nsa-sample-good-faith-estimate.pdf">sample estimate</a> of its own.</p>
   </main>
 
   <footer><div class="wrap">

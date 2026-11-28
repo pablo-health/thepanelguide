@@ -147,6 +147,25 @@
     return { ok: true, count: n, last: toIso(last), words: words };
   }
 
+  // The most sessions at this frequency that end inside the 12-month window, or null.
+  function maxSessions(frequency, startIso, issuedIso) {
+    if (!recurringScope(frequency, startIso, "1", issuedIso).ok) return null;
+    var n = 1;
+    while (recurringScope(frequency, startIso, String(n + 1), issuedIso).ok) n++;
+    return n;
+  }
+
+  // The quick-picks beside "Number of sessions": what each one fills in. None is a default.
+  function quickPick(pick, startIso, issuedIso) {
+    if (pick === "intake") return { recurring: false, count: "" };
+    if (pick === "twelve-weekly") return { recurring: true, frequency: "weekly", count: "12" };
+    if (pick === "weekly-year") {
+      var n = maxSessions("weekly", startIso, issuedIso);
+      return { recurring: true, frequency: "weekly", count: n === null ? "" : String(n) };
+    }
+    return null;
+  }
+
   // The rows that count toward a recurring plan: the listed therapy codes, not the
   // 90791 intake, which is its own line. With none listed, any row but the intake.
   function regularRows(rows) {
@@ -186,7 +205,8 @@
     CODES: CODES, PRACTICE_FIELDS: PRACTICE_FIELDS, STORAGE_KEY: STORAGE_KEY,
     parseMoney: parseMoney, formatMoney: formatMoney, parseCount: parseCount, lineTotals: lineTotals,
     formatDate: formatDate, businessDaysBetween: businessDaysBetween, addBusinessDays: addBusinessDays,
-    deadline: deadline, recurringScope: recurringScope, regularRows: regularRows, regularSessions: regularSessions,
+    deadline: deadline, recurringScope: recurringScope, maxSessions: maxSessions, quickPick: quickPick,
+    regularRows: regularRows, regularSessions: regularSessions,
     practiceSnapshot: practiceSnapshot, savePractice: savePractice, loadPractice: loadPractice, forgetPractice: forgetPractice
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

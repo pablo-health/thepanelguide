@@ -137,6 +137,22 @@
     if (!qty.value || qty.value === main.tr._autoQty) { qty.value = main.quantity = main.tr._autoQty = String(n); }
   }
 
+  // A quick-pick fills the recurring fields; Intake only also empties the count the table took from them.
+  function applyPick(pick) {
+    if (pick !== "intake" && !val("r-start")) {
+      var first = $("unscheduled").checked ? "" : val("scheduled");
+      $("r-start").value = first && first >= val("issued") ? first : val("issued");
+    }
+    var p = G.quickPick(pick, val("r-start"), val("issued"));
+    $("recurring").checked = p.recurring;
+    if (p.frequency) $("freq").value = p.frequency;
+    $("r-count").value = p.count;
+    if (!p.recurring) readRows().forEach(function (r) {
+      if (r.tr._autoQty && r.tr._f.qty.value === r.tr._autoQty) r.tr._f.qty.value = r.tr._autoQty = "";
+    });
+    changed();
+  }
+
   function missingFields(rows, totals, sc) {
     var m = [];
     if (!val("p-name")) m.push("your name and credentials");
@@ -275,6 +291,7 @@
     ftr.appendChild(el("td", totals.complete ? G.formatMoney(totals.total) : "—", "r"));
     tf.appendChild(ftr); t.appendChild(tf);
     out.appendChild(t);
+    out.appendChild(el("p", "This is an estimate, not a commitment to a number of sessions. If your plan of care changes (how often you meet, how many sessions, or the fee), you'll get a new estimate before those sessions.", "after-total"));
 
     // (c)(1)(vi) separately scheduled services, with the required disclaimer directly above the list.
     var separate = $("separate").value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
@@ -324,6 +341,7 @@
   });
   $("forget").addEventListener("click", forget);
   $("primary").addEventListener("input", function () { primaryEdited = val("primary") !== ""; });
+  document.querySelectorAll("[data-pick]").forEach(function (b) { b.addEventListener("click", function () { applyPick(b.dataset.pick); }); });
   $("add-row").addEventListener("click", function () { addRow()._f.sel.focus(); });
   document.querySelectorAll("main input, main select, main textarea").forEach(function (i) {
     if (!i.dataset.practice && !i.closest("#rows")) i.addEventListener(i.tagName === "SELECT" || i.type === "checkbox" || i.type === "date" ? "change" : "input", changed);
