@@ -451,6 +451,11 @@ bay_solo_90837 = next(r for r in bay_solo if r["code"] == "90837")
 bay_solo_99214 = next(r for r in bay_solo if r["code"] == "99214")
 bay_solo_90792 = next(r for r in bay_solo if r["code"] == "90792")
 assert ca_np["CA-Bay|all|99214"]["median"] == bay90833["em_99214_np_median"], "copy says the Bay range starts from the 99214 median"
+# Flat office price for 99214 by region: in the relay README (open question 1), not in the JSON.
+FLAT_99214 = {"CA-North": 111.58, "CA-LA": 94.50, "CA-SD": 85.28}
+np99214 = {s: ca_np[f"{s}|all|99214"]["median"] for s in CA_REGIONS}
+assert all(FLAT_99214[s] < np99214[s] for s in ("CA-LA", "CA-SD")), "copy says the flat price is lower in LA and San Diego"
+assert abs(FLAT_99214["CA-North"] - np99214["CA-North"]) < 2, "copy says the two are about the same in Northern California"
 
 MC_AREAS = [("05", "San Francisco, Oakland"), ("09", "San Jose"), ("18", "Los Angeles, Orange"), ("72", "San Diego")]
 MC_CODES = ["90837", "99214", "90792", "99214+90833"]
@@ -491,12 +496,13 @@ def ca_section() -> str:
     sn, sla, ssd = (row(ca_standard, f"{s}|master's|90837") for s in CA_REGIONS)
     s_all = row(ca_standard, "CA|master's|90837")
     nl = ca_ladder["CA-North|90834"], ca_ladder["CA-North|90791"]
+    bay_over_la = round((n["masters"] / la["masters"] - 1) * 100)
     return f"""<section id="california">
       <h2>California: the same ladder, three regions</h2>
       <p>California uses the same license ladder as Florida, in three regions, at a higher dollar level. For a 60-minute session (90837) the master's-level rate is <b>{money(n["masters"])}</b> in Northern California, <b>{money(la["masters"])}</b> in Los Angeles and the rest, and <b>{money(sd["masters"])}</b> in San Diego.</p>
       {ca_ladder_table()}
       <p class="sub">The standard rates for 90837, the ones most practices in each region are on.</p>
-      <p class="region"><b>Which California region are you in?</b> It goes by where you practice. Northern California, including the Bay Area, is ZIP codes starting {zips("CA-North")}. San Diego is {zips("CA-SD")}. Los Angeles and the rest is {zips("CA-LA")}: the rest of southern California and the Central Coast. Fresno and the Central Valley, Stockton and Modesto, and Sacramento and the north ({zips("CA-unplaced")}) are in no region, because their rates are mixed; they count only in the California-wide numbers. A group counts in the region where most of its clinicians practice.</p>
+      <p class="region"><b>Which California region are you in?</b> It goes by where you practice. Northern California, including the Bay Area, is ZIP codes starting {zips("CA-North")}. San Diego is {zips("CA-SD")}. Los Angeles and the rest is {zips("CA-LA")}: the rest of southern California and the Central Coast. Fresno and the Central Valley, Stockton and Modesto, and Sacramento and the north ({zips("CA-unplaced")}) are in no region, because their rates are mixed; they count only in the California-wide numbers. A group counts in the region where most of its clinicians practice. Aetna does not pay more in San Francisco, Palo Alto or Beverly Hills than elsewhere in their region: the Northern California rate is {bay_over_la}% above Los Angeles and the rest ({money(n["masters"])} against {money(la["masters"])} for master's-level 90837).</p>
       <p>{share(ca_cov, "mapped")} of California solo practices ({ca_cov["mapped"]:,} of {ca_cov["practices"]:,}) list their 90837 rates on the ladder. Within its own region, Aetna pays {share(sn, "on_standard")} of master's-level solo practices in Northern California exactly the standard rate, {share(sla, "on_standard")} in Los Angeles and the rest, and {share(ssd, "on_standard")} in San Diego. Across the whole state it is {share(s_all, "on_standard")}, because the regions differ.</p>
       {ca_standard_table()}
       <p class="sub">Solo practices, 90837. Nurse practitioners in solo practice are few, so those rows rest on fewer practices.</p>
@@ -508,6 +514,7 @@ def ca_section() -> str:
       <p>Psychiatric nurse practitioners are on the same ladder, at the middle rate: 85% of the top. This is Aetna's nurse practitioner rate for the codes a psych NP bills most, the median across solo practices and groups with a psych NP, by where their psych NPs practice. Each number rests on {np_floor} practices or more.</p>
       {ca_np_table()}
       <p class="sub">† Bay Area (ZIP codes starting {ca_regions["CA-North"]["bay_area_zip3"].replace("-", " to ")}). Aetna lists the add-on 90833 at {money(bay90833["addon_low"])} and {money(bay90833["addon_high"])} and no nurse practitioner rate, so 99214 + 90833 is {money(bay90833["pair_low_median"])} to {money(bay90833["pair_high_median"])}: the 99214 rate of {money(bay90833["em_99214_np_median"])} plus one of the two. 90836 is the same, at {money(bay90836["addon_low"])} or {money(bay90836["addon_high"])}. {bay90833["practices"]} Bay Area psych NP practices list exactly those add-on rates. "Not listed": there is no nurse practitioner rate to add.</p>
+      <p>Aetna also lists one flat office price for 99213, 99214 and 99215, on the same clinicians, and the file does not say which applies. In Los Angeles and the rest ({money(FLAT_99214["CA-LA"])} against the {money(np99214["CA-LA"])} nurse practitioner rate for 99214) and in San Diego ({money(FLAT_99214["CA-SD"])} against {money(np99214["CA-SD"])}) the flat price is lower, so read the office-visit numbers there as the high end. In Northern California the two are about the same ({money(FLAT_99214["CA-North"])} against {money(np99214["CA-North"])}). The therapy codes have no flat price.</p>
       <p>Solo psych NPs in the Bay Area are few: {bay_solo_90837["practices"]} practices list a nurse practitioner rate for 90837, the fewest this page shows. {bay_solo_90837["on_most_common"]} of the {bay_solo_90837["practices"]} list {money(bay_solo_90837["most_common"])} for 90837, {money(bay_solo_99214["most_common"])} for 99214 and {money(bay_solo_90792["most_common"])} for 90792.</p>
       <p>Compared with Medicare: Aetna's nurse practitioner rate as a share of Medicare's 2026 rate for nurse practitioners in the same Medicare area, for the middle practice.</p>
       {ca_medicare_table()}
@@ -530,7 +537,7 @@ CA_METHOD = """<h3>California</h3>
         </ul>
         <h3 id="open-questions">Two open questions, California</h3>
         <ul>
-          <li><b>A flat office price beside the ladder.</b> For 99213, 99214 and 99215, most contracts list the three-rate ladder and also one flat price on a separate list for office visits, on the same clinicians. The file does not say which one governs an office visit. The office-visit numbers on this page are the ladder rate.</li>
+          <li><b>A flat office price beside the ladder.</b> For 99213, 99214 and 99215, most contracts list the three-rate ladder and also one flat price on a separate list for office visits, on the same clinicians. The file does not say which one governs an office visit. The office-visit numbers on this page are the ladder rate; how the flat price compares is in <a href="#pmhnp">Psych NPs</a>.</li>
           <li><b>No nurse practitioner rate on some Northern California lists.</b> In the Bay Area the add-ons 90833 and 90836 list two rates and no nurse practitioner rate, and most Northern California solo practices list 90834 and 90791 the same way. In Los Angeles and San Diego most lists have the middle rate. The file does not say why, or which listed rate a nurse practitioner gets.</li>
         </ul>
         <p>If you know the answer to either, email <a href="mailto:rates@pablo.health">rates@pablo.health</a>.</p>"""
