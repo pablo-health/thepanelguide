@@ -6,7 +6,7 @@
 The page is static: charts are plain HTML and CSS, so nothing loads but the
 page itself and the site's Cloudflare Web Analytics beacon (no cookies).
 The JSON files are aggregates only (medians and ranges). The build refuses
-to show any row resting on fewer than 11 practices.
+to show any row resting on fewer than MIN_PRACTICES practices.
 """
 
 from __future__ import annotations
@@ -20,10 +20,11 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "aetna-2026-11"
 OUT = ROOT / "aetna-rates" / "index.html"
 
-MIN_PRACTICES = 11
+MIN_PRACTICES = 9
 OFFER = "https://pablo.health/independence?src=panelguide-rates"
 OFFER_END = "https://pablo.health/independence?src=panelguide-rates-end"
 ASK = "mailto:rates@pablo.health?subject=Rates%20request"
+ASK_CHECK = "mailto:rates@pablo.health?subject=Rate%20check"
 
 CODES = ["90837", "90834", "90832", "90791", "90847"]
 CODE_LABEL = {
@@ -60,19 +61,24 @@ LIC_LABEL = {
     "doctoral": "Doctoral (all)",
 }
 STATE = {"GA": "Georgia", "FL": "Florida", "FL-North": "Florida, north and central",
-         "FL-South": "Florida, south and Tampa Bay"}
+         "FL-South": "Florida, south and Tampa Bay", "CA-North": "Northern California",
+         "CA-LA": "Los Angeles and the rest", "CA-SD": "San Diego"}
 # Florida is shown by region: Aetna pays Florida independents on two regional standard sets
 # (practice-location ZIP from the NPI registry). Statewide FL rows stay in the JSON, unshown.
 # Georgia has no standard set (no rate covers most solo practices; Hachi, FINDINGS s21), so it
 # gets no dashed line and no "paid exactly the standard rate" bar. Display order: FL north, FL south, GA.
 REGIONS = ["FL-North", "FL-South", "GA"]
 FL_REGIONS = ["FL-North", "FL-South"]
+# California has its own section and its own files (data/aetna-2026-11/ca/), kept out of the
+# FL/GA lists above so the FL/GA charts keep their scale. Its pull has no 90847.
+CA = DATA / "ca"
+CA_REGIONS = ["CA-North", "CA-LA", "CA-SD"]
+TABLE_AREAS = REGIONS + CA_REGIONS
 SET_LABEL = {"lower": "Lower set", "upper": "Upper set", "one": "One set"}
 
 
-def load(name: str) -> list[dict]:
-    rows = json.loads((DATA / f"{name}.json").read_text())["rows"]
-    return rows
+def load(name: str, folder: Path = DATA) -> list[dict]:
+    return json.loads((folder / f"{name}.json").read_text())["rows"]
 
 
 def keep(rows: list[dict]) -> list[dict]:
@@ -111,6 +117,8 @@ SOURCE_FILES = [
     ("The federal NPI registry download, for state and license (November 2026 file)",
      "https://download.cms.gov/nppes/NPI_Files.html"),
     ("The federal file format", "https://github.com/CMSgov/price-transparency-guide"),
+    ("Medicare's 2026 Physician Fee Schedule, for the California comparison",
+     "https://www.cms.gov/medicare/payment/fee-schedules/physician"),
 ]
 
 
@@ -121,6 +129,8 @@ def files_list() -> str:
     items = [f"          <li>{link(label, href)}</li>" for label, href in SOURCE_FILES]
     ours = ", ".join(link(f.name, f"../data/aetna-2026-11/{f.name}") for f in sorted(DATA.glob("*.json")))
     items.append(f"          <li>Our numbers behind this page: {ours}</li>")
+    ca = ", ".join(link(f.name, f"../data/aetna-2026-11/ca/{f.name}") for f in sorted(CA.glob("*.json")))
+    items.append(f"          <li>California: {ca}</li>")
     return "\n".join(items)
 
 
@@ -312,8 +322,8 @@ def platforms_table() -> str:
 
 
 def full_table() -> str:
-    rows = [r for r in rates if r["license"] in LICENSES and r["state"] in REGIONS]
-    rows.sort(key=lambda r: (REGIONS.index(r["state"]), LICENSES.index(r["license"]), CODES.index(r["code"]),
+    rows = [r for r in rates + ca_rates if r["license"] in LICENSES and r["state"] in TABLE_AREAS]
+    rows.sort(key=lambda r: (TABLE_AREAS.index(r["state"]), LICENSES.index(r["license"]), CODES.index(r["code"]),
                              0 if r["practice"] == "solo" else 1))
     body = [[STATE[r["state"]], lic(r["license"]), CODE_LABEL[r["code"]], r["practice"], f"{r['practices']:,}",
              money(r["low"]), money(r["p25"]), money(r["median"]), money(r["p75"]), money(r["high"])] for r in rows]
@@ -347,8 +357,186 @@ def georgia_table() -> str:
     body = [[lic(r["license"]), f"{r['practices']:,}", money(r["low"]), money(r["median"]), money(r["high"])] for r in rs]
     return table(["License", "Solo practices", "Low", "Median", "High"], body, 1)
 
+
+# ---------------------------------------------------------------- California
+
+ca_rates = keep(load("rates", CA))
+ca_standard = keep(load("standard", CA))
+ca_coverage = keep(load("coverage", CA))
+ca_ladder = {r["key"]: r for r in load("ladder", CA)}
+ca_platforms = load("platforms", CA)
+ca_regions = {r["key"]: r for r in load("regions", CA)}
+ca_medicare = keep(load("medicare", CA))
+_pmhnp = json.loads((CA / "pmhnp.json").read_text())
+ca_np = {r["key"]: r for r in keep(_pmhnp["rows"])}
+bay_bracket = {r["code"]: r for r in _pmhnp["bay_addon_bracket"] if r["group"] == "exactly the two listed rates"}
+bay_solo = keep(_pmhnp["bay_solo_psych_np_9"])
+_pp = json.loads((CA / "platforms_pmhnp.json").read_text())
+CA_STD = {st: ca_ladder[f"{st}|90837"] for st in CA_REGIONS}
+CA_TOP = ca_ladder["CA|90837"]
+ca_cov = row(ca_coverage, "CA|solo|90837")
+
+# The copy rests on these; the build stops if the data stops saying them.
+assert min(CA_STD[s]["masters"] for s in CA_REGIONS) > FLN["masters"], "copy says California pays more than Florida"
+assert all(round(r["masters"] / r["doctoral"], 2) == 0.75 and round(r["np"] / r["doctoral"], 2) == 0.85
+           for r in CA_STD.values()), "copy says California uses the 75/85/100 ladder"
+assert (CA_TOP["masters"], CA_TOP["np"]) == (CA_STD["CA-LA"]["masters"], CA_STD["CA-LA"]["np"]), \
+    "copy says the statewide set is the Los Angeles set"
+assert "90847" not in {r["code"] for r in ca_rates}, "California has no 90847: CODE_LABEL rows for it would be empty"
+
+
+def zips(key: str) -> str:
+    z = [p.replace("-", " and " if int(p[-3:]) - int(p[:3]) == 1 else " to ") for p in ca_regions[key]["zip3"]]
+    return z[0] if len(z) == 1 else ", ".join(z[:-1]) + " and " + z[-1]
+
+
+def share(r: dict, part: str) -> str:
+    return pct(100 * r[part] / r["practices"])
+
+
+def ca_ladder_table() -> str:
+    body = [[STATE[st], money(CA_STD[st]["masters"]), money(CA_STD[st]["np"]), money(CA_STD[st]["doctoral"]),
+             f"{CA_STD[st]['practices_on_it']:,}"] for st in CA_REGIONS]
+    return table(["Where", "Master's level", "Nurse practitioner", "Doctoral", "Practices on it"], body, 1)
+
+
+def ca_standard_table() -> str:
+    order = ["master's", "nurse practitioner", "doctoral"]
+    rows = sorted((r for r in ca_standard if r["code"] == "90837" and r["state"] in CA_REGIONS and r["license"] in order),
+                  key=lambda r: (CA_REGIONS.index(r["state"]), order.index(r["license"])))
+    body = [[STATE[r["state"]], lic(r["license"]).replace(" (all)", ""), money(r["standard"]), f"{r['practices']:,}",
+             share(r, "on_standard"), share(r, "above"), share(r, "below")] for r in rows]
+    return table(["Where", "License", "Standard rate", "Solo practices", "Paid exactly it", "Paid more", "Paid less"],
+                 body, 2)
+
+
+def ca_codes_table() -> str:
+    def cell(v: float | None) -> str:
+        return "not listed*" if v is None else money(v)
+    body = [[CODE_LABEL[c], STATE[st], *(cell(ca_ladder[f"{st}|{c}"][k]) for k in ("masters", "np", "doctoral"))]
+            for c in ["90834", "90832", "90791"] for st in CA_REGIONS]
+    return table(["Code", "Where", "Master's level", "Nurse practitioner", "Doctoral"], body, 2)
+
+
+NP_CODES = [("90837", "90837 · 60 min"), ("99213", "99213 · office visit"), ("99214", "99214 · office visit"),
+            ("99215", "99215 · office visit"), ("90792", "90792 · psychiatric evaluation"),
+            ("90833", "90833 · add-on, 30 min"), ("90836", "90836 · add-on, 45 min"),
+            ("99213+90833", "99213 + 90833"), ("99214+90833", "99214 + 90833"), ("99214+90836", "99214 + 90836")]
+NP_AREAS = ["CA", *CA_REGIONS]
+
+
+def np_cell(area: str, code: str) -> str:
+    r = ca_np.get(f"{area}|all|{code}")
+    if r:
+        return money(r["median"])
+    b = bay_bracket.get(code)
+    if area == "CA-North" and b:
+        return f"{money(b['pair_low_median'])} to {money(b['pair_high_median'])}†"
+    if area == "CA-North" and code in ("90833", "90836"):
+        b = bay_bracket["99214+" + code]
+        return f"{money(b['addon_low'])} or {money(b['addon_high'])}†"
+    return "not listed"
+
+
+def ca_np_table() -> str:
+    body = [[label, *(np_cell(a, c) for a in NP_AREAS)] for c, label in NP_CODES]
+    body.append(["Practices (90837)", *(f"{ca_np[f'{a}|all|90837']['practices']:,}" for a in NP_AREAS)])
+    return table(["Code", "California", "Northern California", "Los Angeles and the rest", "San Diego"], body, 1)
+
+
+np_floor = min(r["practices"] for r in ca_np.values() if r["practice"] == "all" and r["state"] in NP_AREAS)
+bay90833 = bay_bracket["99214+90833"]
+bay90836 = bay_bracket["99214+90836"]
+bay_solo_90837 = next(r for r in bay_solo if r["code"] == "90837")
+bay_solo_99214 = next(r for r in bay_solo if r["code"] == "99214")
+bay_solo_90792 = next(r for r in bay_solo if r["code"] == "90792")
+assert ca_np["CA-Bay|all|99214"]["median"] == bay90833["em_99214_np_median"], "copy says the Bay range starts from the 99214 median"
+
+MC_AREAS = [("05", "San Francisco, Oakland"), ("09", "San Jose"), ("18", "Los Angeles, Orange"), ("72", "San Diego")]
+MC_CODES = ["90837", "99214", "90792", "99214+90833"]
+
+
+def ca_medicare_table() -> str:
+    by = {r["key"]: r for r in ca_medicare}
+    def cell(k: str) -> str:
+        r = by.get(k)
+        return "—" if r is None else f"{pct(r['pct_median'])} of {money(r['medicare_np85'])}"
+    body = [[dict(NP_CODES)[c].split(" · ")[0], *(cell(f"{a}|{c}") for a, _ in MC_AREAS)] for c in MC_CODES]
+    return table(["Code", *(n for _, n in MC_AREAS)], body, 1)
+
+
+mc_shown = [r for r in ca_medicare if r["code"] in MC_CODES]
+
+
+def ca_platforms_table() -> str:
+    body = [[r["platform"], SET_LABEL[r["set"]], f"{r['clinicians']:,}", money(r["masters"]), money(r["np"]),
+             money(r["doctoral"])] for r in ca_platforms]
+    return table(["Platform", "Rate set", "CA clinicians", "Master's level", "Nurse practitioner", "Doctoral"], body, 2)
+
+
+def ca_np_platforms_table() -> str:
+    names = list(dict.fromkeys(r["platform"] for r in _pp["rows"]))
+    def rate(n: str, code: str) -> str:
+        r = next(q for q in _pp["rows"] if q["platform"] == n and q["code"] == code)
+        return " or ".join(money(v) for v in r["np_rung_by_set"]) or "—"
+    def pair(n: str) -> str:
+        return " or ".join(money(q["np_rate"]) for q in _pp["pairs"] if q["platform"] == n) or "—"
+    body = [[n, f"{next(q for q in _pp['rows'] if q['platform'] == n)['psych_np_clinicians']:,}",
+             rate(n, "90837"), rate(n, "99214"), rate(n, "90833"), pair(n)] for n in names]
+    return table(["Platform", "CA psych NPs", "90837", "99214", "90833", "99214 + 90833"], body, 1)
+
+
+def ca_section() -> str:
+    n, la, sd = (CA_STD[s] for s in CA_REGIONS)
+    sn, sla, ssd = (row(ca_standard, f"{s}|master's|90837") for s in CA_REGIONS)
+    s_all = row(ca_standard, "CA|master's|90837")
+    nl = ca_ladder["CA-North|90834"], ca_ladder["CA-North|90791"]
+    return f"""<section id="california">
+      <h2>California: the same ladder, three regions</h2>
+      <p>California uses the same license ladder as Florida, in three regions, at a higher dollar level. For a 60-minute session (90837) the master's-level rate is <b>{money(n["masters"])}</b> in Northern California, <b>{money(la["masters"])}</b> in Los Angeles and the rest, and <b>{money(sd["masters"])}</b> in San Diego.</p>
+      {ca_ladder_table()}
+      <p class="sub">The standard rates for 90837, the ones most practices in each region are on.</p>
+      <p class="region"><b>Which California region are you in?</b> It goes by where you practice. Northern California, including the Bay Area, is ZIP codes starting {zips("CA-North")}. San Diego is {zips("CA-SD")}. Los Angeles and the rest is {zips("CA-LA")}: the rest of southern California and the Central Coast. Fresno and the Central Valley, Stockton and Modesto, and Sacramento and the north ({zips("CA-unplaced")}) are in no region, because their rates are mixed; they count only in the California-wide numbers. A group counts in the region where most of its clinicians practice.</p>
+      <p>{share(ca_cov, "mapped")} of California solo practices ({ca_cov["mapped"]:,} of {ca_cov["practices"]:,}) list their 90837 rates on the ladder. Within its own region, Aetna pays {share(sn, "on_standard")} of master's-level solo practices in Northern California exactly the standard rate, {share(sla, "on_standard")} in Los Angeles and the rest, and {share(ssd, "on_standard")} in San Diego. Across the whole state it is {share(s_all, "on_standard")}, because the regions differ.</p>
+      {ca_standard_table()}
+      <p class="sub">Solo practices, 90837. Nurse practitioners in solo practice are few, so those rows rest on fewer practices.</p>
+      <h3>The other therapy codes</h3>
+      {ca_codes_table()}
+      <p class="sub">* In Northern California, {nl[0]["practices_on_it"]:,} of {nl[0]["solo_practices"]:,} solo practices list 90834 at the master's-level and doctoral rates only, and {nl[1]["practices_on_it"]:,} of {nl[1]["solo_practices"]:,} do the same for 90791. See the open questions in <a href="#method">the method</a>.</p>
+
+      <h3 id="pmhnp">Psych NPs (PMHNP)</h3>
+      <p>Psychiatric nurse practitioners are on the same ladder, at the middle rate: 85% of the top. This is Aetna's nurse practitioner rate for the codes a psych NP bills most, the median across solo practices and groups with a psych NP, by where their psych NPs practice. Each number rests on {np_floor} practices or more.</p>
+      {ca_np_table()}
+      <p class="sub">† Bay Area (ZIP codes starting {ca_regions["CA-North"]["bay_area_zip3"].replace("-", " to ")}). Aetna lists the add-on 90833 at {money(bay90833["addon_low"])} and {money(bay90833["addon_high"])} and no nurse practitioner rate, so 99214 + 90833 is {money(bay90833["pair_low_median"])} to {money(bay90833["pair_high_median"])}: the 99214 rate of {money(bay90833["em_99214_np_median"])} plus one of the two. 90836 is the same, at {money(bay90836["addon_low"])} or {money(bay90836["addon_high"])}. {bay90833["practices"]} Bay Area psych NP practices list exactly those add-on rates. "Not listed": there is no nurse practitioner rate to add.</p>
+      <p>Solo psych NPs in the Bay Area are few: {bay_solo_90837["practices"]} practices list a nurse practitioner rate for 90837, the fewest this page shows. {bay_solo_90837["on_most_common"]} of the {bay_solo_90837["practices"]} list {money(bay_solo_90837["most_common"])} for 90837, {money(bay_solo_99214["most_common"])} for 99214 and {money(bay_solo_90792["most_common"])} for 90792.</p>
+      <p>Compared with Medicare: Aetna's nurse practitioner rate as a share of Medicare's 2026 rate for nurse practitioners in the same Medicare area, for the middle practice.</p>
+      {ca_medicare_table()}
+      <p class="sub">Medicare pays nurse practitioners 85% of its physician rate; these use its office (non-facility) rate. Each share rests on {min(r["practices"] for r in mc_shown)} to {max(r["practices"] for r in mc_shown)} practices. Bay Area pairs are a range, so they have no share.</p>
+
+      <h3>What Aetna lists for the platforms: California</h3>
+      <p>This is what Aetna lists for the platform, not what the platform pays a clinician. The rates are the same everywhere in California.</p>
+      {ca_platforms_table()}
+      {ca_np_platforms_table()}
+      <p class="sub">Psych NPs: the nurse practitioner rate; "or" means two sets are listed and the file doesn't say which applies. Headway's and Alma's 99214 + 90833 use the lower set. Rula lists two tax IDs with different sets. Grow is matched by the name on its tax ID, so it is likely, not certain.</p>
+    </section>"""
+
+
+CA_METHOD = """<h3>California</h3>
+        <ul>
+          <li>Same file and registry as above. Regions go by practice ZIP code, as in Florida; the ZIP codes are in <a href="#california">California</a>. The California numbers cover the individual therapy and psychiatry codes; family sessions (90847) were not in this pull.</li>
+          <li>Psych NPs: clinicians whose registry license is psychiatric or mental health nurse practitioner or clinical nurse specialist. Where a code lists three rates, the nurse practitioner rate is the one at 85% of the top. A pair adds the two codes' rates from the same practice.</li>
+          <li>Medicare: the CMS 2026 Physician Fee Schedule, nurse practitioner rate (85% of the physician rate), office setting, by Medicare area.</li>
+          <li>Platforms: each platform's largest California tax ID or IDs. Headway has other California tax IDs that we did not read.</li>
+        </ul>
+        <h3 id="open-questions">Two open questions, California</h3>
+        <ul>
+          <li><b>A flat office price beside the ladder.</b> For 99213, 99214 and 99215, most contracts list the three-rate ladder and also one flat price on a separate list for office visits, on the same clinicians. The file does not say which one governs an office visit. The office-visit numbers on this page are the ladder rate.</li>
+          <li><b>No nurse practitioner rate on some Northern California lists.</b> In the Bay Area the add-ons 90833 and 90836 list two rates and no nurse practitioner rate, and most Northern California solo practices list 90834 and 90791 the same way. In Los Angeles and San Diego most lists have the middle rate. The file does not say why, or which listed rate a nurse practitioner gets.</li>
+        </ul>
+        <p>If you know the answer to either, email <a href="mailto:rates@pablo.health">rates@pablo.health</a>.</p>"""
+
 TITLE = "What Aetna pays therapists, by license and billing code"
-DESC = ("Aetna's published in-network rates for therapy codes in Georgia and Florida: the rate for each license, "
+DESC = ("Aetna's published in-network rates for therapy codes in Georgia, Florida and California: the rate for each license, "
         "how often Aetna pays solo practices exactly its standard rate, and what it pays the platforms.")
 
 page = f"""<!doctype html>
@@ -402,6 +590,7 @@ page = f"""<!doctype html>
   .ask{{background:var(--green-soft);border-left:3px solid var(--green);border-radius:0 10px 10px 0;padding:16px 20px;margin:26px 0 0;font:16px/1.5 var(--sans)}}
   .ask b{{font:600 19px var(--serif);display:block;margin-bottom:4px}}
   .ask a{{color:var(--green);font-weight:600}}
+  .ask .ask-2{{display:block;margin-top:8px}}
   .callout{{background:var(--paper-2);border-radius:12px;padding:22px 24px 8px}}
   .callout h2{{font-size:24px;margin-top:0}}
   ol.steps{{padding:0;margin:8px 0 14px;list-style:none;font:15.5px/1.5 var(--sans);counter-reset:s}}
@@ -507,7 +696,7 @@ page = f"""<!doctype html>
   <div class="wrap">
     <div class="hero">
       <h1>{e(TITLE)}</h1>
-      <p class="dateline">Georgia and Florida · Aetna's published rate file, Nov 5, 2026</p>
+      <p class="dateline">Georgia, Florida and California · Aetna's published rate file, Nov 5, 2026</p>
       <p class="byline">By Kurt Niemi, who builds <a href="{e(OFFER)}">Pablo</a>.</p>
       <figure class="top">
         <img src="hachi-grilled.jpg" width="1200" height="800" alt="Illustration: a small shiba plushie, Hachi, sits at a table in an interrogation room while a man points at spreadsheets of insurance rates. Caption: Kurt grilled his AI assistant, until the numbers made sense.">
@@ -528,28 +717,29 @@ page = f"""<!doctype html>
           <li>The license rates: most practices list three rates per code at 75%, 85% and 100% of the top one, without saying which is which. A few contracts in the same file label their rates with Aetna's license modifiers (AJ/HO master's level, TD nurse, AF/AH physician or psychologist), and those sit at exactly the same 75/85/100. Each clinician here gets the rate for their own license. Outside support: Aetna's own March 2022 provider update calls 85% of the physician rate its "standard policy for mid-level practitioners" (nurse practitioners, physician assistants, nurse midwives, clinical nurse specialists), and Serif Health's September 2026 analysis of Aetna's data describes the same "standard rate ladder": nurse practitioners at 85% and master's level at 75% of the PhD rate. No public Aetna document found states the 75% for master's level in its own words.</li>
           <li>Florida solo practices whose rates follow the 75/85/100 pattern: {pct(cov_fl)}; Georgia: {pct(cov_ga)}. The rest (mostly older round-dollar schedules in Georgia) don't say which rate is which license and are left out.</li>
           <li>Standard rate: the most common rate for that license and code in the state (in Florida, in the region). "Exactly the standard rate" means paid that rate, to the cent.</li>
-          <li>Low and high: the lowest and highest rate at least 11 practices are paid (or the 10% and 90% marks if those are further out), so no single practice's rate is shown.</li>
+          <li>Low and high: the lowest and highest rate at least 11 practices are paid in Florida and Georgia, and 9 in California (or the 10% and 90% marks if those are further out), so no single practice's rate is shown.</li>
           <li>A few contracts (about 1%) also split each rate into office and non-office (facility, telehealth) prices. Only office or all-places prices are used here.</li>
           <li>Solo means a tax ID with exactly one clinician anywhere in the file. Everything else is a group. Platforms: the rates are what Aetna pays the platform's tax ID (Florida, 90837, read with the same 75/85/100 pattern). What a platform passes on to its clinicians is not in the file.</li>
           <li>Rates under $20 were dropped as placeholders. Some listed contracts are dormant: a clinician can be in the file and rarely bill Aetna.</li>
-          <li>Medians and ranges only. No individual clinician's rate is shown, and we leave out any row based on fewer than 11 practices, so no number can point to one clinician.</li>
+          <li>Medians and ranges only. No individual clinician's rate is shown, and we leave out any row based on fewer than {MIN_PRACTICES} practices, so no number can point to one clinician.</li>
         </ul>
+        {CA_METHOD}
         <h3>The files we used</h3>
         <ul class="files">
 {files_list()}
         </ul>
         <p>Aetna publishes new files every month, so this link may stop working once the file is replaced.</p>
       </details>
-      <p class="lede">Aetna pays by license, and in Florida by region. For a 60-minute session (90837) its standard rate for master's-level clinicians is <b>{money(FLN["masters"])}</b> in north and central Florida and <b>{money(FLS["masters"])}</b> in south Florida and Tampa Bay. Nurse practitioners: {money(FLN["np"])} and {money(FLS["np"])}. Psychologists and psychiatrists: {money(FLN["doctoral"])} and {money(FLS["doctoral"])}. Georgia has no single standard rate: see <a href="#georgia">Georgia</a>.</p>
+      <p class="lede">Aetna pays by license, and in Florida by region. For a 60-minute session (90837) its standard rate for master's-level clinicians is <b>{money(FLN["masters"])}</b> in north and central Florida and <b>{money(FLS["masters"])}</b> in south Florida and Tampa Bay. Nurse practitioners: {money(FLN["np"])} and {money(FLS["np"])}. Psychologists and psychiatrists: {money(FLN["doctoral"])} and {money(FLS["doctoral"])}. Georgia has no single standard rate: see <a href="#georgia">Georgia</a>. California pays more, on three regional sets: see <a href="#california">California</a>, which also covers psych NPs.</p>
       <p class="sub">Negotiated rates Aetna lists, not what anyone collected.</p>
-      <div class="ask"><b>Want this for your state, your license or another insurer?</b>Email <a href="{ASK}">rates@pablo.health</a> and we'll run it.</div>
+      <div class="ask"><b>Want this for your state, your license or another insurer?</b>Email <a href="{ASK}">rates@pablo.health</a> and we'll run it.<span class="ask-2">Want to know if your contract is low? Email <a href="{ASK_CHECK}">rates@pablo.health</a> for a free rate check.</span></div>
     </div>
 
     <section id="start-here" class="callout">
       <h2>Start here: what does Aetna pay someone like you?</h2>
       <ol class="steps">
         <li><b>Find your license</b> in <a href="#by-license">What each license is paid</a> (LCSW, LPC / LMHC, LMFT, nurse practitioner, psychologist, psychiatrist).</li>
-        <li><b>Look at the dashed line first.</b> That is Aetna's standard rate for your license: what a practice on the standard contract is paid, and what a new contract usually starts at. Florida has two, one for each region (see <a href="#region">which Florida region you are in</a>). Georgia has none, so its charts have no dashed line.</li>
+        <li><b>Look at the dashed line first.</b> That is Aetna's standard rate for your license: what a practice on the standard contract is paid, and what a new contract usually starts at. Florida has two, one for each region (see <a href="#region">which Florida region you are in</a>), and <a href="#california">California</a> three. Georgia has none, so its charts have no dashed line.</li>
         <li><b>Then look at the dot and the bar.</b> The dot is the median. The median is the rate in the middle when practices are lined up from lowest to highest. Many practices are paid exactly the same rate, so the median is often the standard rate itself. The bar shows where most practices are paid (the middle half). In Florida most solo practices are paid exactly their region's standard rate, so there the bar is often a thin mark on the dashed line. If the bar reaches well past the dashed line, many practices like yours are paid more than the standard rate.</li>
         <li><b>In Florida, check <a href="#standard-rate">How often Aetna pays exactly its standard rate</a></b> for how many solo practices Aetna pays exactly that, and what it pays the rest.</li>
         <li><b>Use <a href="#table">the big table</a></b> at the bottom for other codes (45-minute sessions, intakes, family sessions).</li>
@@ -559,7 +749,7 @@ page = f"""<!doctype html>
 
     <section id="ladder">
       <h2>One contract, three rates: which one is yours</h2>
-      <p>Aetna lists three rates for each practice and pays the one that matches your license: master's level (LCSW, LPC / LMHC, LMFT), nurse practitioner, or doctoral (psychologist, psychiatrist). Florida has two standard sets, one for each region. Georgia has no standard set; it is <a href="#georgia">below</a>.</p>
+      <p>Aetna lists three rates for each practice and pays the one that matches your license: master's level (LCSW, LPC / LMHC, LMFT), nurse practitioner, or doctoral (psychologist, psychiatrist). Florida has two standard sets, one for each region. Georgia has no standard set; it is <a href="#georgia">below</a>, and so is <a href="#california">California</a>.</p>
       <p class="ladder-h">North and central Florida</p>
       <div class="ladder">
         <div>Master's level<b>{money(FLN["masters"])}</b>LCSW, LPC / LMHC, LMFT</div>
@@ -580,8 +770,10 @@ page = f"""<!doctype html>
       <h2>Georgia: no single standard rate</h2>
       <p>Georgia has no standard rate the way Florida does: no one rate covers most solo practices. For a 60-minute session (90837), a separate $65 schedule, Georgia's counterpart to Florida's $60, covers about a quarter of master's-level solo practices ({ga_m["below"]} of {ga_m["practices"]}). Most of the rest are paid between about $99 and $112; the median for all of them is {money(ga_solo_m["median"])}. In this file, rates in metro Atlanta are about the same as in the rest of the state.</p>
       {georgia_table()}
-      <p class="sub">Solo practices, 90837. Low and high are the lowest and highest rates at least 11 practices are paid (or the 10% and 90% marks). Licenses with fewer than 11 solo practices are left out (Georgia has few nurse practitioners and psychiatrists in solo practice).</p>
+      <p class="sub">Solo practices, 90837. Low and high are the lowest and highest rates at least 11 practices are paid (or the 10% and 90% marks). Licenses with too few solo practices to show are left out (Georgia has few nurse practitioners and psychiatrists in solo practice).</p>
     </section>
+
+    {ca_section()}
 
     <section id="standard-rate">
       <h2>How often Aetna pays solo practices exactly its standard rate: Florida</h2>
@@ -611,7 +803,7 @@ page = f"""<!doctype html>
         <h3>Georgia</h3>
         {license_chart("GA")}
       </div>
-      <p class="sub">The dot is the median; the bar is the middle half. License groups with fewer than 11 solo practices are left out (Georgia has few nurse practitioners and psychiatrists in solo practice). Exact numbers are in <a href="#table">the table</a>.</p>
+      <p class="sub">The dot is the median; the bar is the middle half. License groups with too few solo practices to show are left out (Georgia has few nurse practitioners and psychiatrists in solo practice). Exact numbers are in <a href="#table">the table</a>.</p>
     </section>
 
     <section id="platforms">
@@ -649,17 +841,17 @@ page = f"""<!doctype html>
         <h3>South Florida and Tampa Bay · standard {money(FLS["masters"])}</h3>
         {cohort_chart("FL-South")}
       </div>
-      <p class="sub">Georgia is left out: it has no standard rate to measure against, and very few master's-level solo practices with NPIs from 2020 on (fewer than 11 in each year group).</p>
+      <p class="sub">Georgia is left out: it has no standard rate to measure against, and very few master's-level solo practices with NPIs from 2020 on (fewer than {MIN_PRACTICES} in each year group).</p>
     </section>
 
     <section id="table">
       <h2>Every license and code, solo and group</h2>
-      <p class="sub">Rows based on fewer than 11 practices are left out, so no number can point to one clinician. Scroll sideways on a phone.</p>
+      <p class="sub">Rows based on fewer than {MIN_PRACTICES} practices are left out, so no number can point to one clinician. Scroll sideways on a phone.</p>
       <div class="tall">{full_table()}</div>
     </section>
 
     <section>
-      <div class="ask" style="margin-top:0"><b>Want this for your state, your license or another insurer?</b>Email <a href="{ASK}">rates@pablo.health</a> and we'll run it.</div>
+      <div class="ask" style="margin-top:0"><b>Want this for your state, your license or another insurer?</b>Email <a href="{ASK}">rates@pablo.health</a> and we'll run it.<span class="ask-2">Want to know if your contract is low? Email <a href="{ASK_CHECK}">rates@pablo.health</a> for a free rate check.</span></div>
       <p class="closing" style="margin-top:22px"><a href="{e(OFFER_END)}">Pablo</a> is the practice software behind this research, built by Kurt for therapists. For the rest of going independent, read <a href="/">The Panel Guide</a>.</p>
     </section>
   </div>

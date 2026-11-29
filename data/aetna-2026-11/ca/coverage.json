@@ -1,0 +1,293 @@
+{
+ "source": "Aetna Life Insurance Co. in-network rate file pl-sk (2026-11-05), matched to the NPI registry (Nov 2026); aggregates by Pablo; rows with fewer than 9 practices left out",
+ "rows": [
+  {
+   "key": "CA|solo|90837",
+   "state": "CA",
+   "practice": "solo",
+   "code": "90837",
+   "practices": 5818,
+   "mapped": 5039,
+   "pct_mapped": 86.6
+  },
+  {
+   "key": "CA|group|90837",
+   "state": "CA",
+   "practice": "group",
+   "code": "90837",
+   "practices": 6506,
+   "mapped": 5694,
+   "pct_mapped": 87.5
+  },
+  {
+   "key": "CA|solo|90834",
+   "state": "CA",
+   "practice": "solo",
+   "code": "90834",
+   "practices": 5810,
+   "mapped": 4007,
+   "pct_mapped": 69.0
+  },
+  {
+   "key": "CA|group|90834",
+   "state": "CA",
+   "practice": "group",
+   "code": "90834",
+   "practices": 6478,
+   "mapped": 5193,
+   "pct_mapped": 80.2
+  },
+  {
+   "key": "CA|solo|90832",
+   "state": "CA",
+   "practice": "solo",
+   "code": "90832",
+   "practices": 5674,
+   "mapped": 4937,
+   "pct_mapped": 87.0
+  },
+  {
+   "key": "CA|group|90832",
+   "state": "CA",
+   "practice": "group",
+   "code": "90832",
+   "practices": 6383,
+   "mapped": 5575,
+   "pct_mapped": 87.3
+  },
+  {
+   "key": "CA|solo|90791",
+   "state": "CA",
+   "practice": "solo",
+   "code": "90791",
+   "practices": 5871,
+   "mapped": 4036,
+   "pct_mapped": 68.7
+  },
+  {
+   "key": "CA|group|90791",
+   "state": "CA",
+   "practice": "group",
+   "code": "90791",
+   "practices": 6546,
+   "mapped": 5256,
+   "pct_mapped": 80.3
+  },
+  {
+   "key": "CA-North|solo|90837",
+   "state": "CA-North",
+   "practice": "solo",
+   "code": "90837",
+   "practices": 1173,
+   "mapped": 1107,
+   "pct_mapped": 94.4
+  },
+  {
+   "key": "CA-North|group|90837",
+   "state": "CA-North",
+   "practice": "group",
+   "code": "90837",
+   "practices": 1067,
+   "mapped": 957,
+   "pct_mapped": 89.7
+  },
+  {
+   "key": "CA-North|solo|90834",
+   "state": "CA-North",
+   "practice": "solo",
+   "code": "90834",
+   "practices": 1185,
+   "mapped": 191,
+   "pct_mapped": 16.1
+  },
+  {
+   "key": "CA-North|group|90834",
+   "state": "CA-North",
+   "practice": "group",
+   "code": "90834",
+   "practices": 1070,
+   "mapped": 607,
+   "pct_mapped": 56.7
+  },
+  {
+   "key": "CA-North|solo|90832",
+   "state": "CA-North",
+   "practice": "solo",
+   "code": "90832",
+   "practices": 1141,
+   "mapped": 1093,
+   "pct_mapped": 95.8
+  },
+  {
+   "key": "CA-North|group|90832",
+   "state": "CA-North",
+   "practice": "group",
+   "code": "90832",
+   "practices": 1046,
+   "mapped": 946,
+   "pct_mapped": 90.4
+  },
+  {
+   "key": "CA-North|solo|90791",
+   "state": "CA-North",
+   "practice": "solo",
+   "code": "90791",
+   "practices": 1197,
+   "mapped": 189,
+   "pct_mapped": 15.8
+  },
+  {
+   "key": "CA-North|group|90791",
+   "state": "CA-North",
+   "practice": "group",
+   "code": "90791",
+   "practices": 1085,
+   "mapped": 615,
+   "pct_mapped": 56.7
+  },
+  {
+   "key": "CA-LA|solo|90837",
+   "state": "CA-LA",
+   "practice": "solo",
+   "code": "90837",
+   "practices": 3142,
+   "mapped": 3027,
+   "pct_mapped": 96.3
+  },
+  {
+   "key": "CA-LA|group|90837",
+   "state": "CA-LA",
+   "practice": "group",
+   "code": "90837",
+   "practices": 3797,
+   "mapped": 3592,
+   "pct_mapped": 94.6
+  },
+  {
+   "key": "CA-LA|solo|90834",
+   "state": "CA-LA",
+   "practice": "solo",
+   "code": "90834",
+   "practices": 3131,
+   "mapped": 2970,
+   "pct_mapped": 94.9
+  },
+  {
+   "key": "CA-LA|group|90834",
+   "state": "CA-LA",
+   "practice": "group",
+   "code": "90834",
+   "practices": 3770,
+   "mapped": 3506,
+   "pct_mapped": 93.0
+  },
+  {
+   "key": "CA-LA|solo|90832",
+   "state": "CA-LA",
+   "practice": "solo",
+   "code": "90832",
+   "practices": 3062,
+   "mapped": 2960,
+   "pct_mapped": 96.7
+  },
+  {
+   "key": "CA-LA|group|90832",
+   "state": "CA-LA",
+   "practice": "group",
+   "code": "90832",
+   "practices": 3712,
+   "mapped": 3503,
+   "pct_mapped": 94.4
+  },
+  {
+   "key": "CA-LA|solo|90791",
+   "state": "CA-LA",
+   "practice": "solo",
+   "code": "90791",
+   "practices": 3163,
+   "mapped": 2993,
+   "pct_mapped": 94.6
+  },
+  {
+   "key": "CA-LA|group|90791",
+   "state": "CA-LA",
+   "practice": "group",
+   "code": "90791",
+   "practices": 3810,
+   "mapped": 3549,
+   "pct_mapped": 93.1
+  },
+  {
+   "key": "CA-SD|solo|90837",
+   "state": "CA-SD",
+   "practice": "solo",
+   "code": "90837",
+   "practices": 810,
+   "mapped": 799,
+   "pct_mapped": 98.6
+  },
+  {
+   "key": "CA-SD|group|90837",
+   "state": "CA-SD",
+   "practice": "group",
+   "code": "90837",
+   "practices": 846,
+   "mapped": 805,
+   "pct_mapped": 95.2
+  },
+  {
+   "key": "CA-SD|solo|90834",
+   "state": "CA-SD",
+   "practice": "solo",
+   "code": "90834",
+   "practices": 801,
+   "mapped": 784,
+   "pct_mapped": 97.9
+  },
+  {
+   "key": "CA-SD|group|90834",
+   "state": "CA-SD",
+   "practice": "group",
+   "code": "90834",
+   "practices": 843,
+   "mapped": 791,
+   "pct_mapped": 93.8
+  },
+  {
+   "key": "CA-SD|solo|90832",
+   "state": "CA-SD",
+   "practice": "solo",
+   "code": "90832",
+   "practices": 790,
+   "mapped": 784,
+   "pct_mapped": 99.2
+  },
+  {
+   "key": "CA-SD|group|90832",
+   "state": "CA-SD",
+   "practice": "group",
+   "code": "90832",
+   "practices": 831,
+   "mapped": 788,
+   "pct_mapped": 94.8
+  },
+  {
+   "key": "CA-SD|solo|90791",
+   "state": "CA-SD",
+   "practice": "solo",
+   "code": "90791",
+   "practices": 810,
+   "mapped": 790,
+   "pct_mapped": 97.5
+  },
+  {
+   "key": "CA-SD|group|90791",
+   "state": "CA-SD",
+   "practice": "group",
+   "code": "90791",
+   "practices": 845,
+   "mapped": 792,
+   "pct_mapped": 93.7
+  }
+ ]
+}

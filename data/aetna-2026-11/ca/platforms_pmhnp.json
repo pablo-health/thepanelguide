@@ -1,0 +1,583 @@
+{
+ "source": "Aetna in-network rate file pl-sk (2026-11-05): what Aetna pays each platform tax ID, California, by license rung; platform rows are what Aetna pays the platform, not what the platform pays a clinician (psych NP / CNS clinicians on the platform tax ID; NP rung = the listed rate at 85% of a ladder top)",
+ "rows": [
+  {
+   "platform": "Headway",
+   "psych_np_clinicians": 858,
+   "on_the_common_list": 826,
+   "code": "90837",
+   "np_rung_by_set": [
+    105.71,
+    166.81
+   ],
+   "listed": [
+    93.28,
+    105.71,
+    124.37,
+    147.18,
+    166.81,
+    196.24
+   ]
+  },
+  {
+   "platform": "Headway",
+   "psych_np_clinicians": 858,
+   "on_the_common_list": 826,
+   "code": "99214",
+   "np_rung_by_set": [
+    87.15,
+    135.7
+   ],
+   "listed": [
+    76.9,
+    84.77,
+    87.15,
+    102.53,
+    113.03,
+    135.7,
+    159.65
+   ]
+  },
+  {
+   "platform": "Headway",
+   "psych_np_clinicians": 858,
+   "on_the_common_list": 826,
+   "code": "99213",
+   "np_rung_by_set": [
+    61.4,
+    93.44
+   ],
+   "listed": [
+    54.18,
+    58.59,
+    61.4,
+    72.25,
+    78.13,
+    93.44,
+    109.93
+   ]
+  },
+  {
+   "platform": "Headway",
+   "psych_np_clinicians": 858,
+   "on_the_common_list": 826,
+   "code": "90833",
+   "np_rung_by_set": [
+    68.95
+   ],
+   "listed": [
+    55.28,
+    60.82,
+    68.95,
+    81.1,
+    88.46,
+    105.6
+   ]
+  },
+  {
+   "platform": "Headway",
+   "psych_np_clinicians": 858,
+   "on_the_common_list": 826,
+   "code": "90836",
+   "np_rung_by_set": [
+    101.12
+   ],
+   "listed": [
+    80.5,
+    89.21,
+    101.12,
+    106.7,
+    118.96,
+    128.59,
+    153.51
+   ]
+  },
+  {
+   "platform": "Headway",
+   "psych_np_clinicians": 858,
+   "on_the_common_list": 826,
+   "code": "90792",
+   "np_rung_by_set": [],
+   "listed": [
+    151.83
+   ]
+  },
+  {
+   "platform": "Alma",
+   "psych_np_clinicians": 334,
+   "on_the_common_list": 325,
+   "code": "90837",
+   "np_rung_by_set": [
+    136.75,
+    147.89
+   ],
+   "listed": [
+    120.67,
+    130.49,
+    136.75,
+    147.89,
+    160.88,
+    173.98
+   ]
+  },
+  {
+   "platform": "Alma",
+   "psych_np_clinicians": 334,
+   "on_the_common_list": 325,
+   "code": "99214",
+   "np_rung_by_set": [
+    110.9,
+    120.31
+   ],
+   "listed": [
+    75.0,
+    75.16,
+    97.84,
+    100.21,
+    110.9,
+    120.31,
+    130.46,
+    141.54
+   ]
+  },
+  {
+   "platform": "Alma",
+   "psych_np_clinicians": 334,
+   "on_the_common_list": 325,
+   "code": "99213",
+   "np_rung_by_set": [
+    76.82,
+    82.85
+   ],
+   "listed": [
+    51.95,
+    57.0,
+    67.79,
+    69.27,
+    76.82,
+    82.85,
+    90.39,
+    97.47
+   ]
+  },
+  {
+   "platform": "Alma",
+   "psych_np_clinicians": 334,
+   "on_the_common_list": 325,
+   "code": "90833",
+   "np_rung_by_set": [
+    79.62
+   ],
+   "listed": [
+    49.01,
+    70.26,
+    78.43,
+    79.62,
+    93.62,
+    93.68
+   ]
+  },
+  {
+   "platform": "Alma",
+   "psych_np_clinicians": 334,
+   "on_the_common_list": 325,
+   "code": "90836",
+   "np_rung_by_set": [
+    117.09
+   ],
+   "listed": [
+    71.37,
+    94.59,
+    103.31,
+    114.01,
+    117.09,
+    136.1,
+    137.75
+   ]
+  },
+  {
+   "platform": "Alma",
+   "psych_np_clinicians": 334,
+   "on_the_common_list": 325,
+   "code": "90792",
+   "np_rung_by_set": [
+    134.61,
+    156.0
+   ],
+   "listed": [
+    107.8,
+    134.61,
+    137.65,
+    156.0,
+    158.36,
+    183.53
+   ]
+  },
+  {
+   "platform": "Rula",
+   "psych_np_clinicians": 43,
+   "on_the_common_list": 42,
+   "code": "90837",
+   "np_rung_by_set": [
+    124.23,
+    166.98
+   ],
+   "listed": [
+    109.62,
+    124.23,
+    146.15,
+    147.33,
+    166.98,
+    196.44
+   ]
+  },
+  {
+   "platform": "Rula",
+   "psych_np_clinicians": 43,
+   "on_the_common_list": 42,
+   "code": "99214",
+   "np_rung_by_set": [
+    98.26,
+    132.23
+   ],
+   "listed": [
+    86.7,
+    87.37,
+    98.26,
+    115.59,
+    116.67,
+    132.23,
+    138.45,
+    155.56
+   ]
+  },
+  {
+   "platform": "Rula",
+   "psych_np_clinicians": 43,
+   "on_the_common_list": 42,
+   "code": "99213",
+   "np_rung_by_set": [
+    67.84,
+    91.4
+   ],
+   "listed": [
+    58.96,
+    59.85,
+    67.84,
+    79.81,
+    80.64,
+    91.4,
+    95.7,
+    107.53
+   ]
+  },
+  {
+   "platform": "Rula",
+   "psych_np_clinicians": 43,
+   "on_the_common_list": 42,
+   "code": "90833",
+   "np_rung_by_set": [
+    72.25,
+    86.21
+   ],
+   "listed": [
+    64.0,
+    72.25,
+    76.08,
+    85.0,
+    86.21,
+    101.43
+   ]
+  },
+  {
+   "platform": "Rula",
+   "psych_np_clinicians": 43,
+   "on_the_common_list": 42,
+   "code": "90836",
+   "np_rung_by_set": [
+    102.0,
+    124.82
+   ],
+   "listed": [
+    90.0,
+    102.0,
+    110.8,
+    120.0,
+    124.82,
+    146.84
+   ]
+  },
+  {
+   "platform": "Rula",
+   "psych_np_clinicians": 43,
+   "on_the_common_list": 42,
+   "code": "90792",
+   "np_rung_by_set": [
+    141.75,
+    189.65
+   ],
+   "listed": [
+    125.07,
+    141.75,
+    166.77,
+    167.34,
+    189.65,
+    223.11
+   ]
+  },
+  {
+   "platform": "Rula (second tax ID)",
+   "psych_np_clinicians": 13,
+   "on_the_common_list": 13,
+   "code": "90837",
+   "np_rung_by_set": [
+    131.56,
+    148.21
+   ],
+   "listed": [
+    116.09,
+    130.77,
+    131.56,
+    148.21,
+    154.78,
+    174.37
+   ]
+  },
+  {
+   "platform": "Rula (second tax ID)",
+   "psych_np_clinicians": 13,
+   "on_the_common_list": 13,
+   "code": "99214",
+   "np_rung_by_set": [
+    109.75,
+    117.37
+   ],
+   "listed": [
+    96.82,
+    103.56,
+    109.75,
+    117.37,
+    122.89,
+    129.11,
+    138.08
+   ]
+  },
+  {
+   "platform": "Rula (second tax ID)",
+   "psych_np_clinicians": 13,
+   "on_the_common_list": 13,
+   "code": "99213",
+   "np_rung_by_set": [
+    77.78,
+    81.13
+   ],
+   "listed": [
+    68.62,
+    71.58,
+    77.78,
+    81.13,
+    84.95,
+    91.5,
+    95.45
+   ]
+  },
+  {
+   "platform": "Rula (second tax ID)",
+   "psych_np_clinicians": 13,
+   "on_the_common_list": 13,
+   "code": "90833",
+   "np_rung_by_set": [
+    62.07,
+    76.52
+   ],
+   "listed": [
+    54.77,
+    62.07,
+    67.53,
+    73.03,
+    76.52,
+    90.03
+   ]
+  },
+  {
+   "platform": "Rula (second tax ID)",
+   "psych_np_clinicians": 13,
+   "on_the_common_list": 13,
+   "code": "90836",
+   "np_rung_by_set": [
+    78.39,
+    110.79
+   ],
+   "listed": [
+    69.17,
+    78.39,
+    92.21,
+    98.35,
+    110.79,
+    130.34
+   ]
+  },
+  {
+   "platform": "Rula (second tax ID)",
+   "psych_np_clinicians": 13,
+   "on_the_common_list": 13,
+   "code": "90792",
+   "np_rung_by_set": [
+    168.34,
+    174.59
+   ],
+   "listed": [
+    148.53,
+    154.06,
+    168.34,
+    174.59,
+    198.04,
+    205.41
+   ]
+  },
+  {
+   "platform": "Grow (likely)",
+   "psych_np_clinicians": 392,
+   "on_the_common_list": 379,
+   "code": "90837",
+   "np_rung_by_set": [
+    162.6
+   ],
+   "listed": [
+    143.47,
+    162.6,
+    191.3
+   ]
+  },
+  {
+   "platform": "Grow (likely)",
+   "psych_np_clinicians": 392,
+   "on_the_common_list": 379,
+   "code": "99214",
+   "np_rung_by_set": [
+    128.77
+   ],
+   "listed": [
+    113.62,
+    128.77,
+    134.82,
+    151.49
+   ]
+  },
+  {
+   "platform": "Grow (likely)",
+   "psych_np_clinicians": 392,
+   "on_the_common_list": 379,
+   "code": "99213",
+   "np_rung_by_set": [
+    89.01
+   ],
+   "listed": [
+    78.53,
+    89.01,
+    93.19,
+    104.71
+   ]
+  },
+  {
+   "platform": "Grow (likely)",
+   "psych_np_clinicians": 392,
+   "on_the_common_list": 379,
+   "code": "90833",
+   "np_rung_by_set": [
+    83.95
+   ],
+   "listed": [
+    74.09,
+    83.95,
+    98.77
+   ]
+  },
+  {
+   "platform": "Grow (likely)",
+   "psych_np_clinicians": 392,
+   "on_the_common_list": 379,
+   "code": "90836",
+   "np_rung_by_set": [
+    121.54
+   ],
+   "listed": [
+    107.9,
+    121.54,
+    143.0
+   ]
+  },
+  {
+   "platform": "Grow (likely)",
+   "psych_np_clinicians": 392,
+   "on_the_common_list": 379,
+   "code": "90792",
+   "np_rung_by_set": [
+    184.67
+   ],
+   "listed": [
+    162.95,
+    184.67,
+    217.26
+   ]
+  }
+ ],
+ "pairs": [
+  {
+   "platform": "Headway",
+   "set": "lower",
+   "pair": "99214+90833",
+   "np_rate": 156.1,
+   "psych_np_clinicians": 826,
+   "note": "ladder counts differ"
+  },
+  {
+   "platform": "Alma",
+   "set": "lower",
+   "pair": "99214+90833",
+   "np_rate": 190.52,
+   "psych_np_clinicians": 325,
+   "note": "ladder counts differ"
+  },
+  {
+   "platform": "Rula",
+   "set": "lower",
+   "pair": "99214+90833",
+   "np_rate": 170.51,
+   "psych_np_clinicians": 42,
+   "note": ""
+  },
+  {
+   "platform": "Rula",
+   "set": "upper",
+   "pair": "99214+90833",
+   "np_rate": 218.44,
+   "psych_np_clinicians": 42,
+   "note": ""
+  },
+  {
+   "platform": "Rula (second tax ID)",
+   "set": "lower",
+   "pair": "99214+90833",
+   "np_rate": 171.82,
+   "psych_np_clinicians": 13,
+   "note": ""
+  },
+  {
+   "platform": "Rula (second tax ID)",
+   "set": "upper",
+   "pair": "99214+90833",
+   "np_rate": 193.89,
+   "psych_np_clinicians": 13,
+   "note": ""
+  },
+  {
+   "platform": "Grow (likely)",
+   "set": "one",
+   "pair": "99214+90833",
+   "np_rate": 212.72,
+   "psych_np_clinicians": 379,
+   "note": ""
+  }
+ ]
+}
