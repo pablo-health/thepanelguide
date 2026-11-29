@@ -1,0 +1,162 @@
+{
+ "source": "Aetna Life Insurance Co. in-network rate file pl-sk (2026-11-05), matched to the NPI registry (Nov 2026); aggregates by Pablo; rows with fewer than 9 practices left out",
+ "rows": [
+  {
+   "key": "CA|90837",
+   "state": "CA",
+   "code": "90837",
+   "masters": 112.96,
+   "np": 128.02,
+   "doctoral": 150.61,
+   "practices_on_it": 5077
+  },
+  {
+   "key": "CA|90834",
+   "state": "CA",
+   "code": "90834",
+   "masters": 82.5,
+   "np": 93.5,
+   "doctoral": 110.0,
+   "practices_on_it": 6463
+  },
+  {
+   "key": "CA|90832",
+   "state": "CA",
+   "code": "90832",
+   "masters": 56.74,
+   "np": 64.3,
+   "doctoral": 75.65,
+   "practices_on_it": 5071
+  },
+  {
+   "key": "CA|90791",
+   "state": "CA",
+   "code": "90791",
+   "masters": 123.75,
+   "np": 140.25,
+   "doctoral": 165.0,
+   "practices_on_it": 6468
+  },
+  {
+   "key": "CA-North|90837",
+   "state": "CA-North",
+   "code": "90837",
+   "masters": 117.78,
+   "np": 133.48,
+   "doctoral": 157.04,
+   "practices_on_it": 1255
+  },
+  {
+   "key": "CA-North|90834",
+   "state": "CA-North",
+   "code": "90834",
+   "masters": 82.5,
+   "np": null,
+   "doctoral": 110.0,
+   "practices_on_it": 911,
+   "solo_practices": 1185,
+   "listed_rates": [
+    82.5,
+    110.0
+   ],
+   "note": "most Northern California solo practices list the master's-level and top rates only; no nurse practitioner rate is listed"
+  },
+  {
+   "key": "CA-North|90832",
+   "state": "CA-North",
+   "code": "90832",
+   "masters": 59.13,
+   "np": 67.01,
+   "doctoral": 78.84,
+   "practices_on_it": 1263
+  },
+  {
+   "key": "CA-North|90791",
+   "state": "CA-North",
+   "code": "90791",
+   "masters": 123.75,
+   "np": null,
+   "doctoral": 165.0,
+   "practices_on_it": 943,
+   "solo_practices": 1197,
+   "listed_rates": [
+    123.75,
+    124.0,
+    165.0
+   ],
+   "note": "most Northern California solo practices list the master's-level and top rates only; no nurse practitioner rate is listed"
+  },
+  {
+   "key": "CA-LA|90837",
+   "state": "CA-LA",
+   "code": "90837",
+   "masters": 112.96,
+   "np": 128.02,
+   "doctoral": 150.61,
+   "practices_on_it": 4897
+  },
+  {
+   "key": "CA-LA|90834",
+   "state": "CA-LA",
+   "code": "90834",
+   "masters": 82.5,
+   "np": 93.5,
+   "doctoral": 110.0,
+   "practices_on_it": 5057
+  },
+  {
+   "key": "CA-LA|90832",
+   "state": "CA-LA",
+   "code": "90832",
+   "masters": 56.74,
+   "np": 64.3,
+   "doctoral": 75.65,
+   "practices_on_it": 4887
+  },
+  {
+   "key": "CA-LA|90791",
+   "state": "CA-LA",
+   "code": "90791",
+   "masters": 123.75,
+   "np": 140.25,
+   "doctoral": 165.0,
+   "practices_on_it": 5065
+  },
+  {
+   "key": "CA-SD|90837",
+   "state": "CA-SD",
+   "code": "90837",
+   "masters": 110.56,
+   "np": 125.31,
+   "doctoral": 147.42,
+   "practices_on_it": 1100
+  },
+  {
+   "key": "CA-SD|90834",
+   "state": "CA-SD",
+   "code": "90834",
+   "masters": 82.5,
+   "np": 93.5,
+   "doctoral": 110.0,
+   "practices_on_it": 1217
+  },
+  {
+   "key": "CA-SD|90832",
+   "state": "CA-SD",
+   "code": "90832",
+   "masters": 56.25,
+   "np": 63.75,
+   "doctoral": 75.0,
+   "practices_on_it": 1128
+  },
+  {
+   "key": "CA-SD|90791",
+   "state": "CA-SD",
+   "code": "90791",
+   "masters": 123.75,
+   "np": 140.25,
+   "doctoral": 165.0,
+   "practices_on_it": 1216
+  }
+ ]
+}

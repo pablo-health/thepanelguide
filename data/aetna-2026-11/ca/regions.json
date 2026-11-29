@@ -1,0 +1,44 @@
+{
+ "source": "ZIP3 regions used for the California section (practice ZIP from the NPI registry; a tax ID is placed by the majority ZIP3 of its clinicians)",
+ "rows": [
+  {
+   "key": "CA-North",
+   "name": "Northern California, including the Bay Area",
+   "zip3": [
+    "939",
+    "940-951",
+    "954",
+    "955"
+   ],
+   "bay_area_zip3": "940-951",
+   "places": "San Francisco, Peninsula and South Bay, Oakland, Berkeley and East Bay, Marin, San Jose, Santa Cruz, Monterey, Santa Rosa and North Coast"
+  },
+  {
+   "key": "CA-LA",
+   "name": "Los Angeles and the rest",
+   "zip3": [
+    "900-918",
+    "922-935"
+   ],
+   "places": "Los Angeles and Orange counties, Inland Empire and Palm Springs, Ventura, Santa Barbara, San Luis Obispo, Bakersfield"
+  },
+  {
+   "key": "CA-SD",
+   "name": "San Diego",
+   "zip3": [
+    "919-921"
+   ],
+   "places": "San Diego County"
+  },
+  {
+   "key": "CA-unplaced",
+   "name": "In no region (shown only in statewide rows)",
+   "zip3": [
+    "936-938",
+    "952-953",
+    "956-961"
+   ],
+   "places": "Fresno and the Central Valley, Stockton and Modesto, Sacramento and the north: too few solo practices to show a standard, or mixed"
+  }
+ ]
+}

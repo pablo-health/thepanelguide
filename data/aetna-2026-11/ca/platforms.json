@@ -1,0 +1,86 @@
+{
+ "source": "Aetna in-network rate file pl-sk (2026-11-05): what Aetna pays each platform tax ID, California, by license rung; platform rows are what Aetna pays the platform, not what the platform pays a clinician",
+ "rows": [
+  {
+   "key": "Headway|lower",
+   "platform": "Headway",
+   "clinicians": 16002,
+   "set": "lower",
+   "masters": 93.28,
+   "np": 105.71,
+   "doctoral": 124.37
+  },
+  {
+   "key": "Headway|upper",
+   "platform": "Headway",
+   "clinicians": 16002,
+   "set": "upper",
+   "masters": 147.18,
+   "np": 166.81,
+   "doctoral": 196.24
+  },
+  {
+   "key": "Alma|lower",
+   "platform": "Alma",
+   "clinicians": 4281,
+   "set": "lower",
+   "masters": 120.67,
+   "np": 136.75,
+   "doctoral": 160.88
+  },
+  {
+   "key": "Alma|upper",
+   "platform": "Alma",
+   "clinicians": 4281,
+   "set": "upper",
+   "masters": 130.49,
+   "np": 147.89,
+   "doctoral": 173.98
+  },
+  {
+   "key": "Rula|lower",
+   "platform": "Rula",
+   "clinicians": 12654,
+   "set": "lower",
+   "masters": 109.62,
+   "np": 124.23,
+   "doctoral": 146.15
+  },
+  {
+   "key": "Rula|upper",
+   "platform": "Rula",
+   "clinicians": 12654,
+   "set": "upper",
+   "masters": 147.33,
+   "np": 166.98,
+   "doctoral": 196.44
+  },
+  {
+   "key": "Rula (second tax ID)|lower",
+   "platform": "Rula (second tax ID)",
+   "clinicians": 137,
+   "set": "lower",
+   "masters": 116.09,
+   "np": 131.56,
+   "doctoral": 154.78
+  },
+  {
+   "key": "Rula (second tax ID)|upper",
+   "platform": "Rula (second tax ID)",
+   "clinicians": 137,
+   "set": "upper",
+   "masters": 130.77,
+   "np": 148.21,
+   "doctoral": 174.37
+  },
+  {
+   "key": "Grow (likely)|one",
+   "platform": "Grow (likely)",
+   "clinicians": 7647,
+   "set": "one",
+   "masters": 143.47,
+   "np": 162.6,
+   "doctoral": 191.3
+  }
+ ]
+}
