@@ -63,7 +63,7 @@ LIC_LABEL = {
 }
 STATE = {"GA": "Georgia", "FL": "Florida", "FL-North": "Florida, north and central",
          "FL-South": "Florida, south and Tampa Bay", "CA-North": "Northern California",
-         "CA-LA": "Los Angeles and the rest", "CA-SD": "San Diego"}
+         "CA-LA": "Los Angeles and the rest", "CA-SD": "San Diego", "CA": "All of California", "CA-Bay": "Bay Area"}
 # Florida is shown by region: Aetna pays Florida independents on two regional standard sets
 # (practice-location ZIP from the NPI registry). Statewide FL rows stay in the JSON, unshown.
 # Georgia has no standard set (no rate covers most solo practices; Hachi, FINDINGS s21), so it
@@ -233,10 +233,10 @@ def code_chart(st: str) -> str:
     return range_chart(f"{STATE[st]}: master's-level solo and group rate ranges for five therapy codes", groups, d)
 
 
-def takeit_chart(st: str) -> str:
+def takeit_chart(st: str, rows: list[dict] | None = None) -> str:
     out = [f'<div class="stack" role="img" aria-label="{e(STATE[st])}: how often Aetna lists exactly its standard 90837 rate for solo practices, more, or less, by license level">']
     for g in ["master's", "nurse practitioner", "doctoral"]:
-        r = next((q for q in standard if q["license"] == g and q["state"] == st and q["code"] == "90837"), None)
+        r = next((q for q in rows or standard if q["license"] == g and q["state"] == st and q["code"] == "90837"), None)
         if r is None:
             continue
         on = 100 * r["on_standard"] / r["practices"]
@@ -378,6 +378,7 @@ bay_solo = keep(_pmhnp["bay_solo_psych_np_9"])
 _pp = json.loads((CA / "platforms_pmhnp.json").read_text())
 CA_STD = {st: ca_ladder[f"{st}|90837"] for st in CA_REGIONS}
 CA_TOP = ca_ladder["CA|90837"]
+CA_AREAS = ["CA", *CA_REGIONS]  # statewide first, beside the regions
 ca_cov = row(ca_coverage, "CA|solo|90837")
 
 # The copy rests on these; the build stops if the data stops saying them.
@@ -399,15 +400,16 @@ def share(r: dict, part: str) -> str:
 
 
 def ca_ladder_table() -> str:
-    body = [[STATE[st], money(CA_STD[st]["masters"]), money(CA_STD[st]["np"]), money(CA_STD[st]["doctoral"]),
-             f"{CA_STD[st]['practices_on_it']:,}"] for st in CA_REGIONS]
+    std = {"CA": CA_TOP, **CA_STD}
+    body = [[STATE[st], money(std[st]["masters"]), money(std[st]["np"]), money(std[st]["doctoral"]),
+             f"{std[st]['practices_on_it']:,}"] for st in CA_AREAS]
     return table(["Where", "Master's level", "Nurse practitioner", "Doctoral", "Practices on it"], body, 1)
 
 
 def ca_standard_table() -> str:
     order = ["master's", "nurse practitioner", "doctoral"]
-    rows = sorted((r for r in ca_standard if r["code"] == "90837" and r["state"] in CA_REGIONS and r["license"] in order),
-                  key=lambda r: (CA_REGIONS.index(r["state"]), order.index(r["license"])))
+    rows = sorted((r for r in ca_standard if r["code"] == "90837" and r["state"] in CA_AREAS and r["license"] in order),
+                  key=lambda r: (CA_AREAS.index(r["state"]), order.index(r["license"])))
     body = [[STATE[r["state"]], lic(r["license"]).replace(" (all)", ""), money(r["standard"]), f"{r['practices']:,}",
              share(r, "on_standard"), share(r, "above"), share(r, "below")] for r in rows]
     return table(["Where", "License", "Standard rate", "Solo practices", "Exactly it", "More", "Less"], body, 2)
@@ -425,7 +427,7 @@ def ca_codes_table() -> str:
         return "not listed", (f"Aetna's file lists no NP rate here. Elsewhere in California the NP rate is "
                               f"85% of the top ({money(top['np'])}).")
     body = [[CODE_LABEL[c], STATE[st], *(cell(st, c, k) for k in ("masters", "np", "doctoral"))]
-            for c in ["90834", "90832", "90791"] for st in CA_REGIONS]
+            for c in ["90834", "90832", "90791"] for st in CA_AREAS]
     return table(["Code", "Where", "Master's level", "Nurse practitioner", "Doctoral"], body, 2)
 
 
@@ -473,6 +475,72 @@ def ca_np_table() -> str:
                                                for c, label in NP_CODES]
     body.append(["Practices (90837)", *(f"{ca_np[f'{a}|all|90837']['practices']:,}" for a in NP_AREAS)])
     return table(["Code", "California", "Northern California", "Los Angeles and the rest", "San Diego"], body, 1)
+
+
+RUNGS = ["master's", "nurse practitioner", "doctoral"]
+RUNG_KEY = {"master's": "masters", "nurse practitioner": "np", "doctoral": "doctoral"}
+_bay = json.loads((CA / "bay.json").read_text())
+bay_np = {r["code"]: r for r in keep(_bay["rows"])}
+bay_masters = _bay["masters_solo_90837"]
+assert bay_masters["median"] == CA_STD["CA-North"]["masters"], "copy says the Bay median is the Northern California rate"
+assert bay_masters["state_standard"] == CA_TOP["masters"], "copy says 92% list more than the statewide rate"
+
+
+def ca_license_chart() -> str:
+    """Solo 90837 by license level: statewide, each region, and the Bay Area (master's level only)."""
+    std = {"CA": CA_TOP, **CA_STD, "CA-Bay": CA_STD["CA-North"]}
+    groups: list[tuple[str, list[tuple[int, dict | None, str]], list[float]]] = []
+    for st in ["CA", "CA-North", "CA-Bay", "CA-LA", "CA-SD"]:
+        series: list[tuple[int, dict | None, str]] = []
+        for si, g in enumerate(RUNGS):
+            if st == "CA-Bay":
+                r = bay_masters if g == "master's" else None
+            else:
+                r = row(ca_rates, f"{st}|solo|{g}|90837")
+            series.append((si, r, f"{STATE[st]}, {lic(g)}, solo, 90837"))
+        refs = [std[st][RUNG_KEY[g]] for g, (_, r, _) in zip(RUNGS, series) if r]
+        groups.append((STATE[st], series, refs))
+    vals = [v for _, ss, refs in groups for v in refs + [x for _, r, _ in ss if r for x in (r["p25"], r["p75"])]]
+    return range_chart("California: solo practice 90837 rates by license level, statewide and by region", groups,
+                       domain(min(vals), max(vals)))
+
+
+BAY_CODES = ["90837", "99214", "90792", "99213+90833", "99214+90836", "99214+90833"]
+BAY_RANGE = "99214+90833"  # shown as the two listed add-on rates, not a median
+
+
+def bay_chart() -> str:
+    groups: list[tuple[str, list[tuple[int, dict | None, str]], list[float]]] = []
+    for c in BAY_CODES:
+        label = dict(NP_CODES)[c]
+        bay = None if c == BAY_RANGE else bay_np[c]
+        groups.append((label, [(0, bay, f"Bay Area, psych NP, {label}"),
+                               (1, ca_np[f"CA|all|{c}"], f"All of California, psych NP, {label}")], []))
+    vals = [x for _, ss, _ in groups for _, r, _ in ss if r for x in (r["p25"], r["p75"])]
+    return range_chart("Bay Area and all of California: psych NP rate ranges by code", groups, domain(min(vals), max(vals)))
+
+
+def bay_table() -> str:
+    def cells(r: dict) -> list[str | tuple[str, str]]:
+        return [f"{r['practices']:,}", money(r["low"]), money(r["p25"]), money(r["median"]), money(r["p75"]), money(r["high"])]
+    body: list[list[str | tuple[str, str]]] = []
+    for c in BAY_CODES:
+        label = dict(NP_CODES)[c]
+        r = bay_np[c]
+        if c == BAY_RANGE:
+            b = bay90833
+            bay: list[str | tuple[str, str]] = [f"{b['practices']:,}", "—", "—",
+                   (f"{money(b['pair_low_median'])} to {money(b['pair_high_median'])}",
+                    f"The {r['practices']} practices that list a nurse practitioner rate for 90833 have a median of "
+                    f"{money(r['median'])}."), "—", "—"]
+        else:
+            bay = cells(r)
+            if "+" in c:
+                bay[3] = (money(r["median"]), f"Only the {r['practices']} practices that list a nurse practitioner rate for "
+                                  f"{c.split('+')[1]}.")
+        body.append([label, STATE["CA-Bay"], *bay])
+        body.append([label, STATE["CA"], *cells(ca_np[f"CA|all|{c}"])])
+    return table(["Code", "Where", "Practices", "Low", "Middle half from", "Median", "Middle half to", "High"], body, 2)
 
 
 np_floor = min(r["practices"] for r in ca_np.values() if r["practice"] == "all" and r["state"] in NP_AREAS)
@@ -537,8 +605,25 @@ def ca_section() -> str:
       <p class="sub">The standard rates for 90837, the ones most practices in each region are on.</p>
       <p class="region"><b>Which California region are you in?</b> It goes by where you practice. Northern California, including the Bay Area, is ZIP codes starting {zips("CA-North")}. San Diego is {zips("CA-SD")}. Los Angeles and the rest is {zips("CA-LA")}: the rest of southern California and the Central Coast. Fresno and the Central Valley, Stockton and Modesto, and Sacramento and the north ({zips("CA-unplaced")}) are in no region, because their rates are mixed; they count only in the California-wide numbers. A group counts in the region where most of its clinicians practice. Aetna does not list a higher rate for San Francisco, Palo Alto or Beverly Hills than for elsewhere in their region: the Northern California rate is {bay_over_la}% above Los Angeles and the rest ({money(n["masters"])} against {money(la["masters"])} for master's-level 90837).</p>
       <p>{share(ca_cov, "mapped")} of California solo practices ({ca_cov["mapped"]:,} of {ca_cov["practices"]:,}) list their 90837 rates on the ladder. Within its own region, Aetna lists exactly the standard rate for {share(sn, "on_standard")} of master's-level solo practices in Northern California, {share(sla, "on_standard")} in Los Angeles and the rest, and {share(ssd, "on_standard")} in San Diego. Across the whole state it is {share(s_all, "on_standard")}, because the regions differ.</p>
+      <div class="card">
+        <div class="legend"><span><i class="kon"></i>Exactly the standard rate</span><span><i class="kab"></i>More</span><span><i class="kbe"></i>Less</span></div>
+        <h3>All of California · most common {money(CA_TOP["masters"])} master's level</h3>
+        {takeit_chart("CA", ca_standard)}
+        <h3>Northern California · standard {money(n["masters"])} master's level</h3>
+        {takeit_chart("CA-North", ca_standard)}
+        <h3>Los Angeles and the rest · standard {money(la["masters"])} master's level</h3>
+        {takeit_chart("CA-LA", ca_standard)}
+        <h3>San Diego · standard {money(sd["masters"])} master's level</h3>
+        {takeit_chart("CA-SD", ca_standard)}
+      </div>
       {ca_standard_table()}
-      <p class="sub">Solo practices, 90837. Nurse practitioners in solo practice are few, so those rows rest on fewer practices.</p>
+      <p class="sub">Solo practices, 90837. Nurse practitioners in solo practice are few, so those rows rest on fewer practices. All of California is measured against the most common set, which is the Los Angeles set.</p>
+      <p>The chart puts the three license levels side by side: all of California, each region, and the Bay Area. In the Bay Area the master's-level median is {money(bay_masters["median"])}, the Northern California rate, and {pct(bay_masters["pct_above"])} of its {bay_masters["practices"]:,} master's-level solo practices list more than the most common California rate of {money(bay_masters["state_standard"])}.</p>
+      <div class="card">
+        <div class="legend"><span><i class="k0"></i>Master's level</span><span><i class="k1"></i>Nurse practitioner</span><span><i class="k2"></i>Doctoral</span><span><i class="kb"></i>Middle half</span><span><i class="kr"></i>Standard rate</span></div>
+        {ca_license_chart()}
+      </div>
+      <p class="sub">Solo practices, 90837. The dot is the median; the bar is the middle half. Dashed lines: the area's standard rates (for the Bay Area, Northern California's). For the Bay Area this page has the master's-level row only.</p>
       <h3>The other therapy codes</h3>
       {ca_codes_table()}
       <p class="sub">In Northern California, {nl[0]["practices_on_it"]:,} of {nl[0]["solo_practices"]:,} solo practices list 90834 at the master's-level and doctoral rates only, and {nl[1]["practices_on_it"]:,} of {nl[1]["solo_practices"]:,} do the same for 90791. See the open questions in <a href="#method">the method</a>.</p>
@@ -549,6 +634,15 @@ def ca_section() -> str:
       <p class="sub">† Bay Area (ZIP codes starting {ca_regions["CA-North"]["bay_area_zip3"].replace("-", " to ")}). Aetna lists the add-on 90833 at {money(bay90833["addon_low"])} and {money(bay90833["addon_high"])} and no nurse practitioner rate, so 99214 + 90833 is {money(bay90833["pair_low_median"])} to {money(bay90833["pair_high_median"])}: the 99214 rate of {money(bay90833["em_99214_np_median"])} plus one of the two. 90836 is the same, at {money(bay90836["addon_low"])} or {money(bay90836["addon_high"])}. {bay90833["practices"]} Bay Area psych NP practices list exactly those add-on rates.</p>
       <p class="sub">Negotiated rates Aetna lists, not what anyone collected.</p>
       <p>Aetna also lists one flat office price for 99213, 99214 and 99215, on the same clinicians, and the file does not say which applies. In Los Angeles and the rest ({money(FLAT_99214["CA-LA"])} against the {money(np99214["CA-LA"])} nurse practitioner rate for 99214) and in San Diego ({money(FLAT_99214["CA-SD"])} against {money(np99214["CA-SD"])}) the flat price is lower, so read the office-visit numbers there as the high end. In Northern California the two are about the same ({money(FLAT_99214["CA-North"])} against {money(np99214["CA-North"])}). The therapy codes have no flat price.</p>
+      <h3 id="bay-area">Psych NPs in the Bay Area</h3>
+      <p>Bay Area psych NP practices (ZIP codes starting {ca_regions["CA-North"]["bay_area_zip3"].replace("-", " to ")}), solo practices and groups together, beside all of California. For 90837 the Bay Area median is {money(bay_np["90837"]["median"])} on {bay_np["90837"]["practices"]} practices, against {money(ca_np["CA|all|90837"]["median"])} statewide.</p>
+      <div class="card">
+        <div class="legend"><span><i class="k0"></i>Bay Area</span><span><i class="k1"></i>All of California</span><span><i class="kb"></i>Middle half</span></div>
+        {bay_chart()}
+      </div>
+      <p class="sub">The dot is the median; the bar is the middle half. 99214 + 90833 has no Bay Area bar: as in the table above (†), the Bay Area pair is a range, shown in the table below.</p>
+      {bay_table()}
+      <p class="sub">In the Bay Area, {bay_np["90833"]["practices"]} practices list a nurse practitioner rate for 90833 (median {money(bay_np["90833"]["median"])}) and {bay90833["practices"]} list only {money(bay90833["addon_low"])} and {money(bay90833["addon_high"])} (†). The pairs rest only on the practices that list a nurse practitioner rate for the add-on. Negotiated rates Aetna lists, not what anyone collected.</p>
       <p>Solo psych NPs in the Bay Area are few: {bay_solo_90837["practices"]} practices list a nurse practitioner rate for 90837, the fewest this page shows. The most common rates, each listed by {bay_solo_90837["on_most_common"]} of the {bay_solo_90837["practices"]}: {money(bay_solo_90837["most_common"])} for 90837, {money(bay_solo_99214["most_common"])} for 99214 and {money(bay_solo_90792["most_common"])} for 90792.</p>
       <p>Compared with Medicare: Aetna's nurse practitioner rate as a share of Medicare's 2026 rate for nurse practitioners in the same Medicare area, for the middle practice.</p>
       {ca_medicare_table()}
