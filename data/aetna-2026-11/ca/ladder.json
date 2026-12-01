@@ -44,7 +44,7 @@
    "masters": 117.78,
    "np": 133.48,
    "doctoral": 157.04,
-   "practices_on_it": 1255
+   "practices_on_it": 1251
   },
   {
    "key": "CA-North|90834",
@@ -68,7 +68,7 @@
    "masters": 59.13,
    "np": 67.01,
    "doctoral": 78.84,
-   "practices_on_it": 1263
+   "practices_on_it": 1259
   },
   {
    "key": "CA-North|90791",
@@ -93,7 +93,7 @@
    "masters": 112.96,
    "np": 128.02,
    "doctoral": 150.61,
-   "practices_on_it": 4897
+   "practices_on_it": 4922
   },
   {
    "key": "CA-LA|90834",
@@ -102,7 +102,7 @@
    "masters": 82.5,
    "np": 93.5,
    "doctoral": 110.0,
-   "practices_on_it": 5057
+   "practices_on_it": 5088
   },
   {
    "key": "CA-LA|90832",
@@ -111,7 +111,7 @@
    "masters": 56.74,
    "np": 64.3,
    "doctoral": 75.65,
-   "practices_on_it": 4887
+   "practices_on_it": 4913
   },
   {
    "key": "CA-LA|90791",
@@ -120,7 +120,7 @@
    "masters": 123.75,
    "np": 140.25,
    "doctoral": 165.0,
-   "practices_on_it": 5065
+   "practices_on_it": 5094
   },
   {
    "key": "CA-SD|90837",
@@ -138,7 +138,7 @@
    "masters": 82.5,
    "np": 93.5,
    "doctoral": 110.0,
-   "practices_on_it": 1217
+   "practices_on_it": 1218
   },
   {
    "key": "CA-SD|90832",
@@ -156,7 +156,7 @@
    "masters": 123.75,
    "np": 140.25,
    "doctoral": 165.0,
-   "practices_on_it": 1216
+   "practices_on_it": 1217
   }
  ]
 }
