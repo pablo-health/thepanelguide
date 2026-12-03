@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Superbill maker for therapists — The Panel Guide</title>
+<link rel="canonical" href="https://thepanelguide.org/superbill/">
+<meta name="description" content="A free form for therapists to write a superbill, so a client who pays you can claim out-of-network benefits. Printed or saved as a PDF. Everything stays in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://thepanelguide.org/superbill/">
+<meta property="og:site_name" content="The Panel Guide">
+<meta property="og:title" content="Superbill maker for therapists">
+<meta property="og:description" content="A free form for therapists to write a superbill, so a client who pays you can claim out-of-network benefits. Printed or saved as a PDF. Everything stays in your browser.">
+<meta name="twitter:card" content="summary">
+<style>
+  :root{
+    --paper:#f5efe3; --paper-2:#ece4d3; --ink:#1f2a24; --ink-2:#4a5650;
+    --green:#2f5d48; --green-soft:#dfe8df; --rust:#a4532c; --rule:#d6cbb5;
+    --serif: "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans: -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  }
+  html,body{background:var(--paper);margin:0}
+  [hidden]{display:none !important}
+  .site{background:var(--paper);color:var(--ink);font-family:var(--serif);line-height:1.55;font-size:17px}
+  .wrap{max-width:760px;margin:0 auto;padding:0 28px}
+  header.top{border-bottom:1px solid var(--rule)}
+  header.top .wrap{display:flex;justify-content:space-between;align-items:center;padding-top:16px;padding-bottom:14px;flex-wrap:wrap;gap:8px}
+  .mark{font-weight:700;letter-spacing:.01em;font-size:18px;color:inherit;text-decoration:none}
+  .mark span{color:var(--rust)}
+  nav a{font:14px var(--sans);color:var(--ink-2);text-decoration:none;margin-left:16px}
+  nav a:hover{color:var(--green)}
+  .hero{padding:48px 0 8px}
+  .kicker{font:600 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--rust)}
+  h1{font-size:44px;line-height:1.08;margin:12px 0 14px;font-weight:600;letter-spacing:-.01em}
+  .lede{font-size:20px;color:var(--ink-2);max-width:36em;margin:0 0 10px}
+  .byline{font:14px/1.5 var(--sans);color:var(--ink-2);margin:0 0 18px}
+  .byline a{color:inherit}
+  p{margin:0 0 14px}
+  a{color:var(--green)}
+  .note{font:15px/1.5 var(--sans);background:var(--green-soft);border-left:3px solid var(--green);
+    padding:12px 16px;border-radius:0 8px 8px 0;margin:18px 0}
+  .note p{margin:0 0 6px}.note p:last-child{margin:0}
+  .remembered{font:15px/1.5 var(--sans);background:var(--paper-2);border-radius:10px;padding:12px 16px;margin:18px 0;
+    display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  fieldset{border:0;border-top:1px solid var(--rule);margin:0;padding:30px 0 10px}
+  legend{font:600 26px/1.15 var(--serif);padding:0;margin:0 0 4px}
+  .sub{font:14.5px/1.5 var(--sans);color:var(--ink-2);margin:0 0 14px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}
+  .grid .wide{grid-column:1 / -1}
+  label{display:block;font:600 14px/1.4 var(--sans);color:var(--ink)}
+  label small{display:block;font:400 13px/1.4 var(--sans);color:var(--ink-2);margin-top:2px}
+  input[type=text],input[type=date],input[type=tel],select,textarea{
+    display:block;width:100%;box-sizing:border-box;margin-top:4px;font:16px/1.3 var(--sans);color:var(--ink);
+    background:#fffdf8;border:1px solid var(--rule);border-radius:6px;padding:8px 10px}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--green);outline-offset:0;border-color:var(--green)}
+  textarea{min-height:64px;resize:vertical}
+  .check{display:flex;gap:8px;align-items:flex-start;font:15px/1.4 var(--sans);margin:4px 0}
+  .check input{margin-top:3px}
+  .check label{font-weight:600}
+  button{font:600 14px var(--sans);border-radius:6px;padding:8px 14px;cursor:pointer;border:1px solid var(--green);background:#fffdf8;color:var(--green)}
+  button.primary{background:var(--green);color:#fff;font-size:16px;padding:11px 20px}
+  button.quiet{border-color:var(--rule);color:var(--ink-2);padding:6px 10px}
+  .refuse{font:14.5px/1.5 var(--sans);border-left:3px solid var(--rust);background:#f6e6dc;padding:10px 14px;border-radius:0 8px 8px 0;margin:8px 0 0}
+  table.rows{width:100%;border-collapse:collapse;font:14.5px/1.4 var(--sans)}
+  table.rows th{text-align:left;font:600 12px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2);border-bottom:2px solid var(--ink);padding:6px 8px 6px 0}
+  table.rows td{border-bottom:1px solid var(--rule);padding:8px 8px 8px 0;vertical-align:top}
+  table.rows input,table.rows select{margin-top:0}
+  table.rows .money{width:6.5em}
+  table.rows tfoot td{border-bottom:0;font-weight:600;padding-top:12px;font-variant-numeric:tabular-nums}
+  .actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:26px 0 8px}
+  .missing{font:14.5px/1.5 var(--sans);color:var(--rust)}
+  .preview-h{font:600 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--rust);margin:40px 0 8px}
+  .for-you{font:14.5px/1.5 var(--sans);color:var(--ink-2);border-top:1px solid var(--rule);padding-top:14px;margin-top:22px}
+  footer{background:var(--ink);color:#cfc7b6;font:13.5px/1.55 var(--sans);padding:28px 0 32px;margin-top:44px}
+  footer a{color:#f2c9a8}
+  footer .wrap{display:grid;gap:10px}
+
+  /* The superbill: what the client gets. On screen it's a preview; in print it's all there is. */
+  #bill{background:#fff;color:#111;border:1px solid var(--rule);border-radius:4px;padding:36px 40px;font:13.5px/1.45 var(--sans)}
+  #bill h3{font:600 21px/1.2 var(--serif);margin:0 0 2px}
+  #bill .issued{color:#444;margin:0 0 16px}
+  #bill h4{font:600 11.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:#444;margin:16px 0 4px;border-bottom:1px solid #bbb;padding-bottom:3px}
+  #bill .side-by-side{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+  #bill dl{display:grid;grid-template-columns:8.5em 1fr;gap:2px 12px;margin:0}
+  #bill dt{color:#444}
+  #bill dd{margin:0;white-space:pre-line}
+  #bill table{width:100%;border-collapse:collapse;margin:4px 0 0;font-variant-numeric:tabular-nums}
+  #bill th{text-align:left;font:600 11px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:#444;border-bottom:1.5px solid #111;padding:4px 8px 4px 0}
+  #bill td{border-bottom:1px solid #ccc;padding:5px 8px 5px 0;vertical-align:top}
+  #bill .r{text-align:right}
+  #bill tfoot td{border-bottom:0}
+  #bill tfoot tr:last-child td{font-weight:700}
+  #bill .blank{color:#999}
+  #bill .write-in{display:inline-block;min-width:14em;border-bottom:1px solid #111}
+  #bill .sign{display:grid;grid-template-columns:2fr 1fr;gap:24px;margin:34px 0 0}
+  #bill .sign div{border-top:1px solid #111;padding-top:3px;color:#444;font-size:12px}
+  #bill .to-client{margin:18px 0 0;color:#333}
+  #bill tr,#bill dl,#bill .sign{break-inside:avoid}
+
+  @media (max-width:640px){
+    .site{font-size:16px}
+    h1{font-size:32px}
+    .grid{grid-template-columns:1fr}
+    #bill{padding:22px 18px}
+    #bill dl,#bill .side-by-side{grid-template-columns:1fr}
+    #bill dt{margin-top:4px}
+  }
+  /* Below this the seven columns squeeze too far, so each session stacks. */
+  @media (max-width:760px){
+    table.rows thead{display:none}
+    table.rows tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;border-bottom:1px solid var(--rule);padding:10px 0}
+    table.rows td{border:0;padding:0}
+    table.rows .money{width:100%}
+  }
+  @media print{
+    @page{size:letter;margin:0.5in}
+    html,body,.site{background:#fff}
+    .site > *:not(main),main > *:not(#bill){display:none !important}
+    main.wrap{max-width:none;padding:0}
+    #bill{border:0;padding:0;font-size:10pt;line-height:1.28}
+    #bill h4{margin-top:9px}
+  }
+</style>
+</head>
+<body>
+<div class="site">
+
+  <header class="top"><div class="wrap">
+    <a class="mark" href="/">The Panel Guide<span>.</span></a>
+    <nav><a href="/">The guide</a><a href="/good-faith-estimate/">Good Faith Estimate</a></nav>
+  </div></header>
+
+  <main class="wrap">
+    <div class="hero">
+      <div class="kicker">A free tool</div>
+      <h1>Superbill maker</h1>
+      <p class="lede">A client who pays you can send their plan a superbill to claim out-of-network benefits. Fill this in, check the preview, then print it or save it as a PDF for your client.</p>
+      <p class="byline">By Kurt Niemi, who builds <a href="https://pablo.health/independence?src=panelguide-superbill">Pablo</a>, practice software that also makes superbills from a client's chart.</p>
+      <div class="note" id="legal-line">
+        <p>The fields this form asks for come from the claim instructions of Aetna, Cigna, UnitedHealthcare and Blue Cross Blue Shield of Kansas. Each plan has its own form, and what it pays is up to the client's plan. It's general information, not billing advice, and what you give your client is yours to check.</p>
+        <p id="stays-line">Everything you type stays in this browser tab. Nothing is sent to us.</p>
+      </div>
+    </div>
+
+    <div class="remembered" id="remembered" hidden>
+      <span>Remembered on this computer: your name and credentials, license number and state, NPI, tax ID, practice address, phone and session rates.</span>
+      <button type="button" id="forget">Forget these</button>
+    </div>
+
+    <!-- No form element and no name attributes: nothing on this page can be submitted or end up in a URL. -->
+    <fieldset>
+      <legend>You and your practice</legend>
+      <div class="grid">
+        <div class="wide"><label for="p-name">Your name and credentials<small>For example "Sam Rivera, LCSW".</small></label>
+          <input type="text" id="p-name" data-practice="name" autocomplete="off"></div>
+        <div><label for="p-npi">NPI</label><input type="text" id="p-npi" data-practice="npi" inputmode="numeric" autocomplete="off"></div>
+        <div><label for="p-tin">Tax ID<small>Use your practice's EIN rather than your Social Security number.</small></label>
+          <input type="text" id="p-tin" data-practice="tin" autocomplete="off"></div>
+        <div class="wide"><label for="p-address">Practice address</label>
+          <textarea id="p-address" data-practice="address" autocomplete="off"></textarea></div>
+        <div><label for="p-license">License number <small>Optional.</small></label><input type="text" id="p-license" data-practice="license" autocomplete="off"></div>
+        <div><label for="p-license-state">License state <small>Optional.</small></label><input type="text" id="p-license-state" data-practice="licenseState" autocomplete="off"></div>
+        <div><label for="p-phone">Phone <small>Optional.</small></label><input type="tel" id="p-phone" data-practice="phone" autocomplete="off"></div>
+      </div>
+      <div class="check" style="margin-top:14px"><input type="checkbox" id="remember"><label for="remember">Remember my practice details on this computer</label></div>
+      <p class="sub" id="remember-says">Saves only your name and credentials, license number and state, NPI, tax ID, practice address, phone and session rates, in this browser on this computer. Nothing is sent to us. Client details are never saved.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Your client</legend>
+      <div class="grid">
+        <div><label for="c-name">Client's name<small>As it appears on their insurance card.</small></label><input type="text" id="c-name" data-client="name" autocomplete="off"></div>
+        <div><label for="c-dob">Date of birth <small>Optional.</small></label><input type="date" id="c-dob" data-client="dob" autocomplete="off"></div>
+        <div class="wide"><label for="c-address">Address <small>Optional.</small></label><textarea id="c-address" data-client="address" autocomplete="off"></textarea></div>
+        <div><label for="c-member">Member ID <small>Optional. Left blank, it prints as a line for your client to fill in.</small></label><input type="text" id="c-member" data-client="member" autocomplete="off"></div>
+        <div><label for="c-holder">Policyholder, if not the client <small>Optional. Their name and how they're related, for example "Alex Kim, spouse". Left blank, it prints as a line.</small></label><input type="text" id="c-holder" data-client="holder" autocomplete="off"></div>
+        <div class="wide"><label for="dx">Diagnosis codes<small>ICD-10, for example F41.1. Separate several with commas. Every plan we checked asks for one.</small></label>
+          <input type="text" id="dx" data-client="dx" autocomplete="off"></div>
+        <div class="wide" id="dx-odd" aria-live="polite"></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Sessions</legend>
+      <p class="sub">One row for each session. Place of service is 11 in the office; for telehealth, 10 if the client was at home and 02 anywhere else. Your fee is your own; this page never suggests one.</p>
+      <table class="rows">
+        <thead><tr><th>Date</th><th>Code</th><th>Place</th><th>Modifier</th><th>Fee</th><th>Paid</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+        <tfoot>
+          <tr><td colspan="4">Total charged</td><td id="t-charged">—</td><td id="t-paid">—</td><td></td></tr>
+        </tfoot>
+      </table>
+      <p style="margin-top:12px"><button type="button" id="add-row">Add a session</button></p>
+      <div class="grid" style="margin-top:18px">
+        <div><label for="issued">Date issued</label><input type="date" id="issued" autocomplete="off"></div>
+      </div>
+    </fieldset>
+
+    <div class="actions">
+      <button type="button" class="primary" id="print">Print or save as PDF</button>
+      <span class="missing" id="missing" aria-live="polite"></span>
+    </div>
+
+    <div class="preview-h">Your client's superbill</div>
+    <div id="bill"></div>
+
+    <p class="for-you">For you, not your client: keep a copy in the client's record. A plan may ask for one claim per visit or set a deadline for filing, so your client should check their plan's own claim form. Every self-pay client is also owed a <a href="/good-faith-estimate/">Good Faith Estimate</a>.</p>
+  </main>
+
+  <footer><div class="wrap">
+    <div><b style="color:#f5efe3">The Panel Guide</b> is a free guide from the team at Pablo, who make practice software for therapists. Nothing here requires it. Spot something wrong? Tell us at <a href="mailto:guide@pablo.health">guide@pablo.health</a>.</div>
+    <div>This is general information, not legal, tax or billing advice.</div>
+    <div>No cookies. We count anonymous page views with Cloudflare Web Analytics to see whether this is useful. Nothing you type here is counted or sent.</div>
+  </div></footer>
+</div>
+<script src="../shared/practice.js"></script>
+<script src="superbill.js"></script>
+<script src="page.js"></script>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ecca0ba5a41048279c408a19dabdd888"}'></script>
+</body>
+</html>

@@ -6,11 +6,13 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const G = require("../good-faith-estimate/gfe.js");
+const { fakeStorage, phrases } = require("./helpers.js");
 
 const dir = path.join(__dirname, "..", "good-faith-estimate");
 const html = fs.readFileSync(path.join(dir, "index.html"), "utf8");
 const pageJs = fs.readFileSync(path.join(dir, "page.js"), "utf8");
 const gfeJs = fs.readFileSync(path.join(dir, "gfe.js"), "utf8");
+const sharedJs = fs.readFileSync(path.join(__dirname, "..", "shared", "practice.js"), "utf8");
 
 test("money parses to cents and formats back", () => {
   assert.equal(G.parseMoney("150"), 15000);
@@ -157,11 +159,6 @@ test("a changed plan: the printout line and the clinician's note", () => {
   assert.doesNotMatch(pageJs, /at least 1 business day before the changed/);
 });
 
-function fakeStorage() {
-  const m = new Map();
-  return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
-}
-
 test("remembering saves practice fields only, and Forget clears them", () => {
   const s = fakeStorage();
   G.savePractice(s, { name: "Sam Rivera, LCSW", npi: "1234567890", tin: "12-3456789", address: "1 Main St", state: "GA",
@@ -180,10 +177,6 @@ test("remembering saves practice fields only, and Forget clears them", () => {
 
 // The copy names what is saved; the code saves what PRACTICE_FIELDS lists. Same list, or this fails.
 test("the remember copy names exactly the fields the code saves", () => {
-  const phrases = (list) => { // "a, b, c and d", where an item may itself hold " and "
-    const items = list.split(", "), last = items.pop(), cut = last.lastIndexOf(" and ");
-    return [...items, last.slice(0, cut), last.slice(cut + 5)];
-  };
   const says = /Saves only (.+?), in this browser on this computer\. Nothing is sent to us\. Client details are never saved\./.exec(html);
   const banner = /Remembered on this computer: (.+?)\./.exec(html);
   assert.ok(says && banner, "both sentences are on the page as written");
@@ -209,11 +202,11 @@ test("page.js writes storage only through savePractice", () => {
 test("nothing can be submitted, put in a URL or sent", () => {
   assert.doesNotMatch(html, /<form/i);
   assert.doesNotMatch(html, /<(input|select|textarea)[^>]*\sname=/i);
-  for (const js of [pageJs, gfeJs]) {
+  for (const js of [pageJs, gfeJs, sharedJs]) {
     assert.doesNotMatch(js, /\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|\blocation\s*[.=[]|\.hash\b|history\.|window\.open|import\(|\.src\s*=|innerHTML/);
   }
   const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=['"]([^'"]+)['"]/g)].map((m) => m[1]);
-  assert.deepEqual(scripts, ["gfe.js", "page.js", "https://static.cloudflareinsights.com/beacon.min.js"]);
+  assert.deepEqual(scripts, ["../shared/practice.js", "gfe.js", "page.js", "https://static.cloudflareinsights.com/beacon.min.js"]);
   assert.doesNotMatch(html, /<link\b(?![^>]*rel="canonical")/); // no stylesheets, fonts or preloads
   assert.doesNotMatch(html, /@import|url\(|<img|<iframe/);
   // Client fields keep out of browser autofill history.
