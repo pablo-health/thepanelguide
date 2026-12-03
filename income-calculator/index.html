@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platform or on my own? An income calculator for therapists — The Panel Guide</title>
+<link rel="canonical" href="https://thepanelguide.org/income-calculator/">
+<meta name="description" content="A free calculator for therapists on Headway, Alma, Rula or a similar platform: put your own platform pay, contracted rates and costs side by side and see the monthly difference and the break-even month. Everything stays in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://thepanelguide.org/income-calculator/">
+<meta property="og:site_name" content="The Panel Guide">
+<meta property="og:title" content="Platform or on my own? An income calculator for therapists">
+<meta property="og:description" content="A free calculator for therapists on Headway, Alma, Rula or a similar platform: put your own platform pay, contracted rates and costs side by side and see the monthly difference and the break-even month. Everything stays in your browser.">
+<meta name="twitter:card" content="summary">
+<style>
+  :root{
+    --paper:#f5efe3; --paper-2:#ece4d3; --ink:#1f2a24; --ink-2:#4a5650;
+    --green:#2f5d48; --green-soft:#dfe8df; --rust:#a4532c; --rule:#d6cbb5;
+    --serif: "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans: -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  }
+  html,body{background:var(--paper);margin:0}
+  [hidden]{display:none !important}
+  .site{background:var(--paper);color:var(--ink);font-family:var(--serif);line-height:1.55;font-size:17px}
+  .wrap{max-width:760px;margin:0 auto;padding:0 28px}
+  header.top{border-bottom:1px solid var(--rule)}
+  header.top .wrap{display:flex;justify-content:space-between;align-items:center;padding-top:16px;padding-bottom:14px;flex-wrap:wrap;gap:8px}
+  .mark{font-weight:700;letter-spacing:.01em;font-size:18px;color:inherit;text-decoration:none}
+  .mark span{color:var(--rust)}
+  nav a{font:14px var(--sans);color:var(--ink-2);text-decoration:none;margin-left:16px}
+  nav a:hover{color:var(--green)}
+  .hero{padding:48px 0 8px}
+  .kicker{font:600 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--rust)}
+  h1{font-size:44px;line-height:1.08;margin:12px 0 14px;font-weight:600;letter-spacing:-.01em}
+  .lede{font-size:20px;color:var(--ink-2);max-width:36em;margin:0 0 10px}
+  .byline{font:14px/1.5 var(--sans);color:var(--ink-2);margin:0 0 18px}
+  .byline a{color:inherit}
+  h2{font-size:26px;line-height:1.15;margin:0 0 6px;font-weight:600}
+  p{margin:0 0 14px}
+  a{color:var(--green)}
+  .note{font:15px/1.5 var(--sans);background:var(--green-soft);border-left:3px solid var(--green);
+    padding:12px 16px;border-radius:0 8px 8px 0;margin:18px 0}
+  .note p{margin:0 0 6px}.note p:last-child{margin:0}
+  .remembered{font:15px/1.5 var(--sans);background:var(--paper-2);border-radius:10px;padding:12px 16px;margin:18px 0;
+    display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  fieldset{border:0;border-top:1px solid var(--rule);margin:0;padding:30px 0 10px}
+  legend{font:600 26px/1.15 var(--serif);padding:0;margin:0 0 4px}
+  .sub{font:14.5px/1.5 var(--sans);color:var(--ink-2);margin:0 0 14px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}
+  .grid .wide{grid-column:1 / -1}
+  label,.lbl{display:block;font:600 14px/1.4 var(--sans);color:var(--ink)}
+  label small,.help{display:block;font:400 13px/1.4 var(--sans);color:var(--ink-2);margin-top:2px}
+  input[type=text],input[type=date],input[type=email],input[type=tel],select,textarea{
+    display:block;width:100%;box-sizing:border-box;margin-top:4px;font:16px/1.3 var(--sans);color:var(--ink);
+    background:#fffdf8;border:1px solid var(--rule);border-radius:6px;padding:8px 10px}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--green);outline-offset:0;border-color:var(--green)}
+  textarea{min-height:64px;resize:vertical}
+  .check{display:flex;gap:8px;align-items:flex-start;font:15px/1.4 var(--sans);margin:4px 0}
+  .check input{margin-top:3px}
+  .check label{font-weight:600}
+  button{font:600 14px var(--sans);border-radius:6px;padding:8px 14px;cursor:pointer;border:1px solid var(--green);background:#fffdf8;color:var(--green)}
+  button.primary{background:var(--green);color:#fff;font-size:16px;padding:11px 20px}
+  button.quiet{border-color:var(--rule);color:var(--ink-2);padding:6px 10px}
+  .picks{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 0}
+  .picks .help{margin:0}
+  .helper{font:14.5px/1.5 var(--sans);background:var(--paper-2);border-radius:10px;padding:10px 14px;margin:4px 0 0}
+  .refuse{font:14.5px/1.5 var(--sans);border-left:3px solid var(--rust);background:#f6e6dc;padding:10px 14px;border-radius:0 8px 8px 0;margin:8px 0 0}
+  table.rows{width:100%;border-collapse:collapse;font:14.5px/1.4 var(--sans)}
+  table.rows th{text-align:left;font:600 12px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2);border-bottom:2px solid var(--ink);padding:6px 8px 6px 0}
+  table.rows td{border-bottom:1px solid var(--rule);padding:8px 8px 8px 0;vertical-align:top}
+  table.rows input,table.rows select{margin-top:0}
+  table.rows select{min-width:8.5em}
+  table.rows .num{width:5.5em}
+  table.rows .fee{width:7em}
+  table.rows .charge{white-space:nowrap;text-align:right;padding-top:16px;font-variant-numeric:tabular-nums}
+  table.rows tfoot td{border-bottom:0;font-weight:600;padding-top:12px}
+  .actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:26px 0 8px}
+  .missing{font:14.5px/1.5 var(--sans);color:var(--rust)}
+  .preview-h{font:600 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--rust);margin:40px 0 8px}
+  .for-you{font:14.5px/1.5 var(--sans);color:var(--ink-2);border-top:1px solid var(--rule);padding-top:14px;margin-top:22px}
+  footer{background:var(--ink);color:#cfc7b6;font:13.5px/1.55 var(--sans);padding:28px 0 32px;margin-top:44px}
+  footer a{color:#f2c9a8}
+  footer .wrap{display:grid;gap:10px}
+
+  .side{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;align-items:end}
+  #result{background:#fff;border:1px solid var(--rule);border-radius:8px;padding:24px 28px;margin:30px 0 0;font:15px/1.5 var(--sans)}
+  #result h2{font-family:var(--serif)}
+  #result h3{font:600 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin:20px 0 6px}
+  #result ul{margin:0;padding-left:18px}
+  #result li{margin:0 0 4px}
+  .bar-row{display:grid;grid-template-columns:9em 1fr 7em;gap:10px;align-items:center;margin:10px 0}
+  .bar{height:22px;background:var(--green);border-radius:3px;min-width:2px}
+  .bar.platform{background:var(--ink-2)}
+  .amount{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+  .big{font:600 19px/1.4 var(--serif);margin:14px 0 6px}
+  @media (max-width:640px){
+    .site{font-size:16px}
+    h1{font-size:32px}
+    .grid,.side{grid-template-columns:1fr}
+    #result{padding:18px 16px}
+    .bar-row{grid-template-columns:1fr 6em}
+    .bar-row .bar-track{grid-column:1 / -1;grid-row:2}
+  }
+</style>
+</head>
+<body>
+<div class="site">
+
+  <header class="top"><div class="wrap">
+    <a class="mark" href="/">The Panel Guide<span>.</span></a>
+    <nav><a href="/">The guide</a></nav>
+  </div></header>
+
+  <main class="wrap">
+    <div class="hero">
+      <div class="kicker">A free tool</div>
+      <h1>Platform or on my own?</h1>
+      <p class="lede">Put what a platform pays you next to what you'd earn contracting with plans yourself, after your costs and the wait for credentialing. Every number is yours: this page never suggests a rate.</p>
+      <p class="byline">By Kurt Niemi.</p>
+      <div class="note">
+        <p>An estimate from the numbers you give it, not tax or financial advice. Your contracted rates are on each plan's fee schedule; if you don't have one yet, ask the plan.</p>
+        <p>Everything you type stays in this browser tab. Nothing is sent to us.</p>
+      </div>
+    </div>
+
+    <div class="remembered" id="remembered" hidden>
+      <span>Remembered on this computer: the numbers on this page.</span>
+      <button type="button" id="forget">Forget these</button>
+    </div>
+
+    <!-- No form element and no name attributes: nothing on this page can be submitted or end up in a URL. -->
+    <fieldset>
+      <legend>Today, on the platform</legend>
+      <p class="sub">What the platform pays you for a session, after its share. Paid differently for different session types? Add a row for each, with the share of your sessions it covers.</p>
+      <table class="rows">
+        <thead><tr><th></th><th>Pays you per session</th><th>Share of sessions</th><th></th></tr></thead>
+        <tbody id="platform-rows"></tbody>
+      </table>
+      <p style="margin-top:12px"><button type="button" id="add-platform">Add a session type</button></p>
+      <div class="grid" style="margin-top:14px">
+        <div><label for="spw">Sessions a week<small>The same number is used on your own.</small></label><input type="text" id="spw" data-input="sessionsPerWeek" inputmode="decimal" autocomplete="off"></div>
+        <div><label for="wpy">Weeks worked a year<small>After holidays and time off.</small></label><input type="text" id="wpy" data-input="weeksPerYear" inputmode="decimal" autocomplete="off"></div>
+        <div><label for="noshow">Sessions not paid, as a percent<small>No-shows and late cancels you aren't paid for.</small></label><input type="text" id="noshow" data-input="noShowPct" inputmode="decimal" autocomplete="off"></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>On your own</legend>
+      <p class="sub">One row for each plan you'd contract with: its rate for your usual session, and the share of your caseload you expect on it.</p>
+      <table class="rows">
+        <thead><tr><th></th><th>Contracted rate</th><th>Share of caseload</th><th></th></tr></thead>
+        <tbody id="plan-rows"></tbody>
+      </table>
+      <p style="margin-top:12px"><button type="button" id="add-plan">Add a plan</button></p>
+      <div class="grid" style="margin-top:14px">
+        <div><label for="sp-rate">Self-pay rate per session<small>Optional.</small></label><input type="text" id="sp-rate" data-input="selfPayRate" inputmode="decimal" autocomplete="off"></div>
+        <div><label for="sp-share">Self-pay share of caseload, as a percent</label><input type="text" id="sp-share" data-input="selfPayShare" inputmode="decimal" autocomplete="off"></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Costs on your own</legend>
+      <p class="sub">In dollars, except billing as a percent. Leave out anything you wouldn't pay.</p>
+      <div class="side">
+        <div><label for="billing-mode">Billing</label><select id="billing-mode" data-input="billingMode" autocomplete="off"><option value="percent">A percent of what you collect</option><option value="flat">A monthly fee</option></select></div>
+        <div><input type="text" id="billing" data-input="billing" inputmode="decimal" autocomplete="off" aria-label="Billing cost"></div>
+        <div><label for="ch-mode">Clearinghouse</label><select id="ch-mode" data-input="clearinghouseMode" autocomplete="off"><option value="claim">Per claim</option><option value="month">A monthly fee</option></select></div>
+        <div><input type="text" id="clearinghouse" data-input="clearinghouse" inputmode="decimal" autocomplete="off" aria-label="Clearinghouse cost"></div>
+        <div><label for="software">Practice software, a month</label><input type="text" id="software" data-input="software" inputmode="decimal" autocomplete="off"></div>
+        <div><label for="other">Other costs, a month</label><input type="text" id="other" data-input="other" inputmode="decimal" autocomplete="off"></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>The wait</legend>
+      <div class="grid">
+        <div class="wide"><label for="wait">Months until your first contract is effective<small>Credentialing usually takes two to four months per plan, sometimes longer (<a href="/#src2">the guide's source 2</a>).</small></label><input type="text" id="wait" data-input="waitMonths" inputmode="numeric" autocomplete="off"></div>
+      </div>
+      <div class="check" style="margin-top:10px"><input type="checkbox" id="keep" data-input="keepPlatform"><label for="keep">I'll keep seeing those clients on the platform until my contracts start</label></div>
+    </fieldset>
+
+    <fieldset>
+      <div class="check"><input type="checkbox" id="remember"><label for="remember">Remember my numbers on this computer</label></div>
+      <p class="sub" id="remember-says">Saves only the numbers on this page: your rates, sessions, costs and transition months, in this browser on this computer. Nothing is sent to us.</p>
+    </fieldset>
+
+    <section id="result" aria-live="polite">
+      <h2>Each month</h2>
+      <p id="need"></p>
+      <div id="figures" hidden>
+        <div class="bar-row"><span>On the platform</span><div class="bar-track"><div class="bar platform" id="bar-platform"></div></div><span class="amount" id="amt-platform"></span></div>
+        <div class="bar-row"><span>On your own</span><div class="bar-track"><div class="bar" id="bar-own"></div></div><span class="amount" id="amt-own"></span></div>
+        <p class="big" id="difference"></p>
+        <p id="break-even"></p>
+        <h3>The numbers this used</h3>
+        <ul id="assumptions"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="wrap">
+    <div><b style="color:#f5efe3">The Panel Guide</b> is a free guide from the team at Pablo, who make practice software for therapists. Nothing here requires it. Spot something wrong? Tell us at <a href="mailto:guide@pablo.health">guide@pablo.health</a>.</div>
+    <div>This is general information, not legal, tax or billing advice.</div>
+    <div>No cookies. We count anonymous page views with Cloudflare Web Analytics to see whether this is useful. Nothing you type here is counted or sent.</div>
+  </div></footer>
+</div>
+<script src="../good-faith-estimate/gfe.js"></script>
+<script src="income.js"></script>
+<script src="page.js"></script>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ecca0ba5a41048279c408a19dabdd888"}'></script>
+</body>
+</html>
