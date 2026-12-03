@@ -5,7 +5,7 @@ similar platform and are thinking about contracting with insurance plans directl
 
 Live at **https://thepanelguide.org**. Made by the team at [Pablo](https://pablo.health).
 
-The whole site is one file, `index.html`, served by GitHub Pages.
+The site is static HTML on GitHub Pages: `index.html`, `aetna-rates/` (generated) and `january-refresh/` (hand-written).
 
 Spot something wrong or out of date? Email guide@pablo.health.
 
