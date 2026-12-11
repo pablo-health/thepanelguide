@@ -480,7 +480,6 @@ def ca_np_table() -> str:
 RUNGS = ["master's", "nurse practitioner", "doctoral"]
 RUNG_KEY = {"master's": "masters", "nurse practitioner": "np", "doctoral": "doctoral"}
 _bay = json.loads((CA / "bay.json").read_text())
-bay_np = {r["code"]: r for r in keep(_bay["rows"])}
 bay_masters = _bay["masters_solo_90837"]
 assert bay_masters["median"] == CA_STD["CA-North"]["masters"], "copy says the Bay median is the Northern California rate"
 assert bay_masters["state_standard"] == CA_TOP["masters"], "copy says 92% list more than the statewide rate"
@@ -505,7 +504,8 @@ def ca_license_chart() -> str:
                        domain(min(vals), max(vals)))
 
 
-BAY_CODES = ["90837", "99214", "90792", "99213+90833", "99214+90836", "99214+90833"]
+# The relay's Bay pair rows (bay.json "rows") disagree with the NP table's "no NP rate"; held until the store says which holds.
+BAY_CODES = ["90837", "99214", "90792", "99214+90833"]
 BAY_RANGE = "99214+90833"  # shown as the two listed add-on rates, not a median
 
 
@@ -513,7 +513,7 @@ def bay_chart() -> str:
     groups: list[tuple[str, list[tuple[int, dict | None, str]], list[float]]] = []
     for c in BAY_CODES:
         label = dict(NP_CODES)[c]
-        bay = None if c == BAY_RANGE else bay_np[c]
+        bay = None if c == BAY_RANGE else ca_np[f"CA-Bay|all|{c}"]
         groups.append((label, [(0, bay, f"Bay Area, psych NP, {label}"),
                                (1, ca_np[f"CA|all|{c}"], f"All of California, psych NP, {label}")], []))
     vals = [x for _, ss, _ in groups for _, r, _ in ss if r for x in (r["p25"], r["p75"])]
@@ -526,18 +526,13 @@ def bay_table() -> str:
     body: list[list[str | tuple[str, str]]] = []
     for c in BAY_CODES:
         label = dict(NP_CODES)[c]
-        r = bay_np[c]
         if c == BAY_RANGE:
             b = bay90833
             bay: list[str | tuple[str, str]] = [f"{b['practices']:,}", "—", "—",
-                   (f"{money(b['pair_low_median'])} to {money(b['pair_high_median'])}",
-                    f"The {r['practices']} practices that list a nurse practitioner rate for 90833 have a median of "
-                    f"{money(r['median'])}."), "—", "—"]
+                                                 f"{money(b['pair_low_median'])} to {money(b['pair_high_median'])}†",
+                                                 "—", "—"]
         else:
-            bay = cells(r)
-            if "+" in c:
-                bay[3] = (money(r["median"]), f"Only the {r['practices']} practices that list a nurse practitioner rate for "
-                                  f"{c.split('+')[1]}.")
+            bay = cells(ca_np[f"CA-Bay|all|{c}"])
         body.append([label, STATE["CA-Bay"], *bay])
         body.append([label, STATE["CA"], *cells(ca_np[f"CA|all|{c}"])])
     return table(["Code", "Where", "Practices", "Low", "Middle half from", "Median", "Middle half to", "High"], body, 2)
@@ -635,14 +630,14 @@ def ca_section() -> str:
       <p class="sub">Negotiated rates Aetna lists, not what anyone collected.</p>
       <p>Aetna also lists one flat office price for 99213, 99214 and 99215, on the same clinicians, and the file does not say which applies. In Los Angeles and the rest ({money(FLAT_99214["CA-LA"])} against the {money(np99214["CA-LA"])} nurse practitioner rate for 99214) and in San Diego ({money(FLAT_99214["CA-SD"])} against {money(np99214["CA-SD"])}) the flat price is lower, so read the office-visit numbers there as the high end. In Northern California the two are about the same ({money(FLAT_99214["CA-North"])} against {money(np99214["CA-North"])}). The therapy codes have no flat price.</p>
       <h3 id="bay-area">Psych NPs in the Bay Area</h3>
-      <p>Bay Area psych NP practices (ZIP codes starting {ca_regions["CA-North"]["bay_area_zip3"].replace("-", " to ")}), solo practices and groups together, beside all of California. For 90837 the Bay Area median is {money(bay_np["90837"]["median"])} on {bay_np["90837"]["practices"]} practices, against {money(ca_np["CA|all|90837"]["median"])} statewide.</p>
+      <p>Bay Area psych NP practices (ZIP codes starting {ca_regions["CA-North"]["bay_area_zip3"].replace("-", " to ")}), solo practices and groups together, beside all of California. For 90837 the Bay Area median is {money(ca_np["CA-Bay|all|90837"]["median"])} on {ca_np["CA-Bay|all|90837"]["practices"]} practices, against {money(ca_np["CA|all|90837"]["median"])} statewide.</p>
       <div class="card">
         <div class="legend"><span><i class="k0"></i>Bay Area</span><span><i class="k1"></i>All of California</span><span><i class="kb"></i>Middle half</span></div>
         {bay_chart()}
       </div>
       <p class="sub">The dot is the median; the bar is the middle half. 99214 + 90833 has no Bay Area bar: as in the table above (†), the Bay Area pair is a range, shown in the table below.</p>
       {bay_table()}
-      <p class="sub">In the Bay Area, {bay_np["90833"]["practices"]} practices list a nurse practitioner rate for 90833 (median {money(bay_np["90833"]["median"])}) and {bay90833["practices"]} list only {money(bay90833["addon_low"])} and {money(bay90833["addon_high"])} (†). The pairs rest only on the practices that list a nurse practitioner rate for the add-on. Negotiated rates Aetna lists, not what anyone collected.</p>
+      <p class="sub">99214 + 90833 is the {bay90833["practices"]} Bay Area practices that list only {money(bay90833["addon_low"])} and {money(bay90833["addon_high"])} for 90833 (†). Negotiated rates Aetna lists, not what anyone collected.</p>
       <p>Solo psych NPs in the Bay Area are few: {bay_solo_90837["practices"]} practices list a nurse practitioner rate for 90837, the fewest this page shows. The most common rates, each listed by {bay_solo_90837["on_most_common"]} of the {bay_solo_90837["practices"]}: {money(bay_solo_90837["most_common"])} for 90837, {money(bay_solo_99214["most_common"])} for 99214 and {money(bay_solo_90792["most_common"])} for 90792.</p>
       <p>Compared with Medicare: Aetna's nurse practitioner rate as a share of Medicare's 2026 rate for nurse practitioners in the same Medicare area, for the middle practice.</p>
       {ca_medicare_table()}
