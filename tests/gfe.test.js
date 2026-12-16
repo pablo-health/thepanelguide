@@ -220,7 +220,7 @@ test("nothing can be submitted, put in a URL or sent", () => {
   for (const m of html.matchAll(/<(input|select|textarea)\b[^>]*>/g)) assert.match(m[0], /autocomplete="off"|type="checkbox"/, m[0]);
 });
 
-test("copy: the legal lines above the form, no forbidden words, one Pablo link", () => {
+test("copy: the legal lines above the form, no forbidden words, the byline and from-pablo links", () => {
   const legal = "A form to help you write a Good Faith Estimate. It follows the list in the federal rule (<a href=\"https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-B/part-149/subpart-G/section-149.610\">45 CFR 149.610</a>) of what an estimate must include, as we read it. It's general information, not legal advice. Your state may have its own rules, and what you give your client is yours to check.";
   const stays = "Everything you type stays in this browser tab. Nothing is sent to us.";
   const firstField = html.indexOf("<fieldset>");
@@ -231,7 +231,7 @@ test("copy: the legal lines above the form, no forbidden words, one Pablo link",
     assert.doesNotMatch(src, /\b(he|she|his|her|hers|him)\b/i);
   }
   const pablo = [...html.matchAll(/href="([^"]*pablo[^"]*)"/gi)].map((m) => m[1]).filter((h) => !h.startsWith("mailto:"));
-  assert.deepEqual(pablo, ["https://pablo.health/independence?src=panelguide-gfe"]);
+  assert.deepEqual(pablo, ["https://pablo.health/independence?src=panelguide-gfe", "https://pablo.health/?src=panelguide-gfe-maker"]);
   assert.match(html, /By Kurt Niemi, who builds <a href="https:\/\/pablo\.health\/independence\?src=panelguide-gfe">Pablo<\/a>\./);
   assert.doesNotMatch(pageJs, /pablo/i); // nothing about Pablo on the printout
   assert.match(pageJs, /the rule's deadline, by our count/);
