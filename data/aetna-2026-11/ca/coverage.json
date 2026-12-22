@@ -87,9 +87,9 @@
    "state": "CA-North",
    "practice": "group",
    "code": "90837",
-   "practices": 1067,
-   "mapped": 957,
-   "pct_mapped": 89.7
+   "practices": 986,
+   "mapped": 890,
+   "pct_mapped": 90.3
   },
   {
    "key": "CA-North|solo|90834",
@@ -105,9 +105,9 @@
    "state": "CA-North",
    "practice": "group",
    "code": "90834",
-   "practices": 1070,
-   "mapped": 607,
-   "pct_mapped": 56.7
+   "practices": 989,
+   "mapped": 541,
+   "pct_mapped": 54.7
   },
   {
    "key": "CA-North|solo|90832",
@@ -123,9 +123,9 @@
    "state": "CA-North",
    "practice": "group",
    "code": "90832",
-   "practices": 1046,
-   "mapped": 946,
-   "pct_mapped": 90.4
+   "practices": 966,
+   "mapped": 877,
+   "pct_mapped": 90.8
   },
   {
    "key": "CA-North|solo|90791",
@@ -141,9 +141,9 @@
    "state": "CA-North",
    "practice": "group",
    "code": "90791",
-   "practices": 1085,
-   "mapped": 615,
-   "pct_mapped": 56.7
+   "practices": 1002,
+   "mapped": 549,
+   "pct_mapped": 54.8
   },
   {
    "key": "CA-LA|solo|90837",
@@ -159,9 +159,9 @@
    "state": "CA-LA",
    "practice": "group",
    "code": "90837",
-   "practices": 3797,
-   "mapped": 3592,
-   "pct_mapped": 94.6
+   "practices": 3932,
+   "mapped": 3699,
+   "pct_mapped": 94.1
   },
   {
    "key": "CA-LA|solo|90834",
@@ -177,9 +177,9 @@
    "state": "CA-LA",
    "practice": "group",
    "code": "90834",
-   "practices": 3770,
-   "mapped": 3506,
-   "pct_mapped": 93.0
+   "practices": 3903,
+   "mapped": 3605,
+   "pct_mapped": 92.4
   },
   {
    "key": "CA-LA|solo|90832",
@@ -195,9 +195,9 @@
    "state": "CA-LA",
    "practice": "group",
    "code": "90832",
-   "practices": 3712,
-   "mapped": 3503,
-   "pct_mapped": 94.4
+   "practices": 3844,
+   "mapped": 3607,
+   "pct_mapped": 93.8
   },
   {
    "key": "CA-LA|solo|90791",
@@ -213,9 +213,9 @@
    "state": "CA-LA",
    "practice": "group",
    "code": "90791",
-   "practices": 3810,
-   "mapped": 3549,
-   "pct_mapped": 93.1
+   "practices": 3947,
+   "mapped": 3652,
+   "pct_mapped": 92.5
   },
   {
    "key": "CA-SD|solo|90837",
@@ -231,9 +231,9 @@
    "state": "CA-SD",
    "practice": "group",
    "code": "90837",
-   "practices": 846,
-   "mapped": 805,
-   "pct_mapped": 95.2
+   "practices": 851,
+   "mapped": 808,
+   "pct_mapped": 94.9
   },
   {
    "key": "CA-SD|solo|90834",
@@ -249,9 +249,9 @@
    "state": "CA-SD",
    "practice": "group",
    "code": "90834",
-   "practices": 843,
-   "mapped": 791,
-   "pct_mapped": 93.8
+   "practices": 851,
+   "mapped": 797,
+   "pct_mapped": 93.7
   },
   {
    "key": "CA-SD|solo|90832",
@@ -267,9 +267,9 @@
    "state": "CA-SD",
    "practice": "group",
    "code": "90832",
-   "practices": 831,
-   "mapped": 788,
-   "pct_mapped": 94.8
+   "practices": 837,
+   "mapped": 793,
+   "pct_mapped": 94.7
   },
   {
    "key": "CA-SD|solo|90791",
@@ -285,9 +285,9 @@
    "state": "CA-SD",
    "practice": "group",
    "code": "90791",
-   "practices": 845,
-   "mapped": 792,
-   "pct_mapped": 93.7
+   "practices": 851,
+   "mapped": 796,
+   "pct_mapped": 93.5
   }
  ]
 }
