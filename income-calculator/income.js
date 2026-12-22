@@ -3,7 +3,7 @@
 // from the reader: nothing here supplies a rate, a share or a cost.
 (function (root) {
   "use strict";
-  var G = typeof module !== "undefined" && module.exports ? require("../good-faith-estimate/gfe.js") : root.GFE;
+  var P = typeof module !== "undefined" && module.exports ? require("../shared/practice.js") : root.Practice;
 
   // What "Remember my numbers" may save: these inputs and the two rate tables, nothing else.
   var INPUT_KEYS = ["sessionsPerWeek", "weeksPerYear", "noShowPct", "selfPayRate", "selfPayShare",
@@ -31,7 +31,7 @@
     if (!used.length) return room > 0 ? { missing: what } : { parts: [], share: 0, perSession: 0 };
     var parts = [], total = 0, perSession = 0;
     for (var i = 0; i < used.length; i++) {
-      var rate = G.parseMoney(used[i].rate);
+      var rate = P.parseMoney(used[i].rate);
       var share = used.length === 1 && blank(used[i].share) ? room : parsePercent(used[i].share);
       if (rate == null || share == null) return { missing: what };
       parts.push({ rate: rate, share: share });
@@ -67,7 +67,7 @@
   }
 
   // "$1,200" for whole dollars, "$0.35" otherwise; the sign is left to the words around it.
-  function dollars(cents) { return G.formatMoney(Math.round(Math.abs(cents))).replace(/\.00$/, ""); }
+  function dollars(cents) { return P.formatMoney(Math.round(Math.abs(cents))).replace(/\.00$/, ""); }
   function months(n) { return n === 1 ? "1 month" : n + " months"; }
 
   // values: everything as typed (INPUT_KEYS plus the two row tables). Returns
@@ -87,12 +87,12 @@
     var noShow = need("noShowPct", parsePercent, "the no-show rate", 0);
     var planRows = values.planRows || [];
     var noPlans = !planRows.some(function (r) { return !blank(r.rate) || !blank(r.share); });
-    // A self-pay rate with no plans and no share given is the whole caseload.
-    var selfPayShare = need("selfPayShare", parsePercent, "the self-pay share", noPlans && !blank(values.selfPayRate) ? 100 : 0);
-    var selfPayRate = selfPayShare > 0 ? need("selfPayRate", G.parseMoney, "your self-pay rate") : 0;
+    // A self-pay rate with no plans and no share given is the whole caseload; beside plans, its share is asked for.
+    var selfPayShare = need("selfPayShare", parsePercent, "the self-pay share", blank(values.selfPayRate) ? 0 : noPlans ? 100 : null);
+    var selfPayRate = selfPayShare > 0 ? need("selfPayRate", P.parseMoney, "your self-pay rate") : 0;
     var plans = mix(planRows, "your contracted rates", selfPayShare || 0);
     if (plans.missing) missing.push(plans.missing);
-    var money = function (key, what) { return need(key, G.parseMoney, what, 0); };
+    var money = function (key, what) { return need(key, P.parseMoney, what, 0); };
     var v = {
       selfPayRate: selfPayRate, selfPayShare: selfPayShare, plans: plans,
       billingMode: values.billingMode === "flat" ? "flat" : "percent",

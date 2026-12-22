@@ -87,6 +87,11 @@ test("missing or impossible numbers ask for them instead of guessing", () => {
   const shares = I.compute(inputs({ selfPayShare: "30" })).missing;
   assert.deepEqual(shares, ["your contracted rates, with shares that add up to 100% (now 90%)"]);
   assert.ok(I.compute(inputs({ waitMonths: "2.5" })).missing.length);
+  // A self-pay rate beside a plan whose share is blank: its share is asked for, not dropped.
+  const lone = I.compute(inputs({ planRows: [{ rate: "130", share: "" }], selfPayRate: "175", selfPayShare: "" }));
+  assert.deepEqual(lone.missing, ["the self-pay share"]);
+  // With no self-pay rate the lone plan is still the whole caseload.
+  assert.equal(I.compute(inputs({ planRows: [{ rate: "130", share: "" }], selfPayRate: "", selfPayShare: "" })).own, 936000);
   assert.equal(I.parsePercent("101"), null);
   assert.equal(I.parseNumber("-1"), null);
 });
@@ -155,7 +160,7 @@ test("nothing can be submitted, put in a URL or sent", () => {
     assert.doesNotMatch(js, /\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|\blocation\s*[.=[]|\.hash\b|history\.|window\.open|import\(|\.src\s*=|innerHTML/);
   }
   const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=['"]([^'"]+)['"]/g)].map((m) => m[1]);
-  assert.deepEqual(scripts, ["../good-faith-estimate/gfe.js", "income.js", "page.js", "https://static.cloudflareinsights.com/beacon.min.js"]);
+  assert.deepEqual(scripts, ["../shared/practice.js", "income.js", "page.js", "https://static.cloudflareinsights.com/beacon.min.js"]);
   assert.doesNotMatch(html, /<link\b(?![^>]*rel="canonical")/);
   assert.doesNotMatch(html, /@import|url\(|<img|<iframe/);
   for (const m of html.matchAll(/<(input|select|textarea)\b[^>]*>/g)) assert.match(m[0], /autocomplete="off"|type="checkbox"/, m[0]);
