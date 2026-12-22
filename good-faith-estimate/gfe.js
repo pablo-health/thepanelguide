@@ -1,21 +1,11 @@
-// The Good Faith Estimate page's arithmetic and its one storage rule, as pure
-// functions so tests/gfe.test.js can cover them. Dates are "YYYY-MM-DD"
-// strings handled in UTC, so the result never depends on the reader's time zone.
+// The Good Faith Estimate page's arithmetic and the practice fields it may save,
+// as pure functions so tests/gfe.test.js can cover them. Money, dates and the
+// storage itself come from shared/practice.js.
 (function (root) {
   "use strict";
 
-  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-  // Plain words for each code: the row description, and the primary service (plural).
-  var CODES = {
-    "90791": { row: "Intake and diagnostic evaluation", primary: "An intake and diagnostic evaluation" },
-    "90832": { row: "Individual therapy session, 16 to 37 minutes", primary: "Individual therapy sessions, 16 to 37 minutes" },
-    "90834": { row: "Individual therapy session, 38 to 52 minutes", primary: "Individual therapy sessions, 38 to 52 minutes" },
-    "90837": { row: "Individual therapy session, 53 minutes or longer", primary: "Individual therapy sessions, 53 minutes or longer" },
-    "90846": { row: "Family therapy session without the client, 26 minutes or longer", primary: "Family therapy sessions without the client, 26 minutes or longer" },
-    "90847": { row: "Family or couples therapy session with the client, 26 minutes or longer", primary: "Family or couples therapy sessions with the client, 26 minutes or longer" },
-    "90853": { row: "Group therapy session", primary: "Group therapy sessions" }
-  };
+  var P = typeof module !== "undefined" && module.exports ? require("../shared/practice.js") : root.Practice;
+  var CODES = P.CODES, parseMoney = P.parseMoney, parseDate = P.parseDate, formatDate = P.formatDate;
 
   // What "Remember my practice details" may save, and the words the page uses
   // for each. The page's copy must name exactly these; the test holds both to it.
@@ -30,22 +20,7 @@
     { key: "rates", phrase: "session rates" }
   ];
   var STORAGE_KEY = "panelguide-gfe-practice";
-
-  // "150", "$1,200.50" -> cents; anything else (including negatives) -> null.
-  // A comma must be a thousands separator, so "150,00" is refused, not read as 15000.
-  function parseMoney(text) {
-    var s = String(text == null ? "" : text).replace(/[$\s]/g, "");
-    if (!/^(\d{1,3}(,\d{3})+|\d+)(\.\d{1,2})?$/.test(s)) return null;
-    s = s.replace(/,/g, "");
-    var parts = s.split(".");
-    return Number(parts[0]) * 100 + Number(((parts[1] || "") + "00").slice(0, 2));
-  }
-
-  function formatMoney(cents) {
-    var dollars = Math.floor(cents / 100);
-    var rest = String(cents % 100).padStart(2, "0");
-    return "$" + String(dollars).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "." + rest;
-  }
+  var practice = P.practiceStore(STORAGE_KEY, PRACTICE_FIELDS);
 
   // A whole number of sessions, 1 or more; anything else -> null.
   function parseCount(text) {
@@ -67,19 +42,7 @@
     return { lines: lines, total: total, complete: complete };
   }
 
-  function parseDate(iso) {
-    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
-    if (!m) return null;
-    var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
-    return d.getUTCMonth() === +m[2] - 1 ? d : null;
-  }
-
   function toIso(d) { return d.toISOString().slice(0, 10); }
-
-  function formatDate(iso) {
-    var d = parseDate(iso);
-    return d ? MONTHS[d.getUTCMonth()] + " " + d.getUTCDate() + ", " + d.getUTCFullYear() : "";
-  }
 
   function addDays(d, n) { return new Date(d.getTime() + n * 86400000); }
 
@@ -185,29 +148,13 @@
     return n;
   }
 
-  // The only thing that is ever written to storage: the practice fields, nothing else.
-  function practiceSnapshot(values) {
-    var out = {};
-    PRACTICE_FIELDS.forEach(function (f) { if (values[f.key] !== undefined) out[f.key] = values[f.key]; });
-    return out;
-  }
-
-  function savePractice(storage, values) { storage.setItem(STORAGE_KEY, JSON.stringify(practiceSnapshot(values))); }
-
-  function loadPractice(storage) {
-    try { var v = JSON.parse(storage.getItem(STORAGE_KEY) || "null"); return v && typeof v === "object" ? practiceSnapshot(v) : null; }
-    catch (e) { return null; }
-  }
-
-  function forgetPractice(storage) { storage.removeItem(STORAGE_KEY); }
-
   var api = {
     CODES: CODES, PRACTICE_FIELDS: PRACTICE_FIELDS, STORAGE_KEY: STORAGE_KEY,
-    parseMoney: parseMoney, formatMoney: formatMoney, parseCount: parseCount, lineTotals: lineTotals,
+    parseMoney: parseMoney, formatMoney: P.formatMoney, parseCount: parseCount, lineTotals: lineTotals,
     formatDate: formatDate, businessDaysBetween: businessDaysBetween, addBusinessDays: addBusinessDays,
     deadline: deadline, recurringScope: recurringScope, maxSessions: maxSessions, quickPick: quickPick,
     regularRows: regularRows, regularSessions: regularSessions,
-    practiceSnapshot: practiceSnapshot, savePractice: savePractice, loadPractice: loadPractice, forgetPractice: forgetPractice
+    practiceSnapshot: practice.snapshot, savePractice: practice.save, loadPractice: practice.load, forgetPractice: practice.forget
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.GFE = api;
